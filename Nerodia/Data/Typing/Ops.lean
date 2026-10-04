@@ -82,7 +82,7 @@ public theorem Subset.hasTyping_of_hasTyping
 @[deprecated Subset.hasTyping_of_hasTyping (since := "2026-12-04")]
 public abbrev Subset.hasType_of_hasType := @Subset.hasTyping_of_hasTyping
 
-@[refl] public theorem Subset.refl (T : Typing) : T ⊆ T :=
+@[refl, simp, grind .] public theorem Subset.refl (T : Typing) : T ⊆ T :=
   subset_iff_forall.mpr fun _ => id
 
 public theorem Subset.rfl {T : Typing} : T ⊆ T :=

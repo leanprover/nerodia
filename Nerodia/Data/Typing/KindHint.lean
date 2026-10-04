@@ -93,22 +93,26 @@ massive CPython refactor.
 public def Nerodia.Typing.kind (k : Py.Kind) : Typing :=
   .ofFn (·.toModel.kind = k)
 
+@[simp, grind =]
 public theorem Nerodia.PyObject.hasTyping_kind_iff {o : PyObject} :
-  o ⦂ .kind k ↔ o.toModel.kind = k
+  o ⦂ .kind k ↔ o.toModel.data.kind = k
 := by simp [Typing.kind]
 
-public noncomputable def Nerodia.PyObject.ofKind (k : Py.Kind) : PyObject :=
-  .ofModel {Classical.ofNonempty (α := Py.Model) with kind := k}
+public noncomputable def Nerodia.PyObject.ofData (data : Py.Data) : PyObject :=
+  .ofModel {Classical.ofNonempty (α := Py.Model) with data}
 
-@[simp, grind .]
-public theorem Nerodia.PyObject.ofKind_hasTyping_kind :
-  .ofKind k ⦂ .kind k
-:= by simp [Typing.kind, ofKind]
+public noncomputable def Nerodia.PyObject.ofKind (k : Py.Kind) : PyObject :=
+  .ofData (.ofKind k)
+
+@[simp, grind =]
+public theorem Nerodia.PyObject.kind_ofKind :
+  (ofKind k).toModel.data.kind = k
+:= by simp [ofKind, ofData]
 
 public instance : NonemptyPy (.kind k) :=
-  ⟨.ofPyObject (.ofKind k) Nerodia.PyObject.ofKind_hasTyping_kind⟩
+  ⟨.ofPyObject (.ofKind k) (by simp)⟩
 
-@[simp]
-public theorem Nerodia.PyObject.withTypeHint_hasTyping_kind_iff {o : PyObject} :
-  o.withTypeHint ty ⦂ .kind k ↔ o ⦂ .kind k
-:= by simp [withTypeHint, Typing.kind]
+@[simp, grind =]
+public theorem Nerodia.PyObject.kind_withTypeHint :
+  (withTypeHint ty o).toModel.data.kind = o.toModel.data.kind
+:= by simp [withTypeHint]

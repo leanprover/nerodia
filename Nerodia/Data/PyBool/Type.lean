@@ -31,7 +31,7 @@ noncomputable opaque PyEnvironment.falseAddr (env : PyEnvironment) : Addr
 
 open Internal in
 noncomputable def PyEnvironment.falseObj (env : @& PyEnvironment) : PyObject :=
-  .ofModel {env, addr := env.falseAddr, kind := .int, hint := .false}
+  .ofModel {env, addr := env.falseAddr, data := .int, hint := .false}
 
 open Internal in
 @[inherit_doc TypeExpr.false]
@@ -72,7 +72,7 @@ noncomputable opaque PyEnvironment.trueAddr (env : PyEnvironment) : Addr
 
 open Internal in
 noncomputable def PyEnvironment.trueObj (env : @& PyEnvironment) : PyObject :=
-  .ofModel {env, addr := env.trueAddr, kind := .int, hint := .true}
+  .ofModel {env, addr := env.trueAddr, data := .int, hint := .true}
 
 open Internal in
 @[inherit_doc TypeExpr.true]
