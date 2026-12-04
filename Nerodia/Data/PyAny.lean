@@ -53,6 +53,6 @@ will be given the type {lit}`(o: object) -> object` by Nerodia, whereas
 
 will have the type {lit}`(o)` with no annotated parameter or return types.
 -/
-public abbrev PyAny := PyObjectView <| Py any
+public abbrev PyAny := Py any
 
 public instance : ViewPy any PyAny := ⟨rfl⟩

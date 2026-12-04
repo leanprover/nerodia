@@ -50,6 +50,8 @@ tag := "lean-v4.36"
 shortTitle := "lean-v4.36"
 %%%
 
+- All {lean}`Py` values are now equipped with the dot notation methods of `PyObject`.
+
 - Deprecated the internal `Constant`. Canonical type constants (e.g., `str`,
 `object`) are now the exported {lean}`Typing` definition.
 

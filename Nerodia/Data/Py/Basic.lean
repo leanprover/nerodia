@@ -16,9 +16,11 @@ public protected structure Internal.Py (T : Typing) where
     private raw : Py.Raw
     private raw_hasTyping : raw.HasTyping T
 
+public abbrev PyObjectView (α : Type u) := α
+
 /-- A typed Python object. -/
-@[irreducible, expose] -- for codegen
-public def Py (T : Typing) := Internal.Py T
+@[expose] -- for codegen & dot notation
+public def Py (T : Typing) := PyObjectView <| Internal.Py T
 
 /-! ## IsPy -/
 
@@ -67,11 +69,9 @@ public abbrev ToPyObject := ToPy object
 
 namespace Py
 
-unseal Py in
 @[inline] public def toPyObject (self : Py T) : PyObject :=
   Internal.Py.mk self.raw .object
 
-unseal Py in
 -- `@[ext, grind ext]` would loop as both sides are `Py`
 @[grind →] public theorem ext : toPyObject a = toPyObject b → a = b := by
   cases a <;> cases b <;> grind only [toPyObject]
@@ -79,9 +79,7 @@ unseal Py in
 public protected theorem ext_iff : a = b ↔ toPyObject a = toPyObject b :=
   Iff.intro (congrArg toPyObject) ext
 
-unseal Py in
---@[simp, grind =]
-public theorem toPyObject_eq_self :
+@[simp, grind =] public theorem toPyObject_eq_self :
   (self : Py object).toPyObject = self := by rfl
 
 public instance : ToPyObject (Py T) := ⟨toPyObject⟩
@@ -93,7 +91,6 @@ public instance : CoeOut (Py T) PyObject := ⟨toPyObject⟩
 
 end Py
 
-unseal Py in
 @[inline] public def Internal.Py.Raw.toPyObject (self : Py.Raw) : PyObject :=
   Internal.Py.mk self .object
 
@@ -101,11 +98,9 @@ namespace Internal.Nerodia.PyObject
 
 open Internal
 
-unseal Nerodia.Py in
 public noncomputable nonrec def ofModel (o : Py.Model) : PyObject :=
   ⟨.ofModel o, .object⟩
 
-unseal Nerodia.Py in
 public noncomputable nonrec def toModel (o : PyObject) : Py.Model :=
   o.raw.toModel
 
@@ -118,7 +113,7 @@ end Internal.Nerodia.PyObject
 /-! ## PyObjectView -/
 
 /-- Equips {lean}`α` with the dot notation methods of a {lean}`PyObject`. -/
-public abbrev PyObjectView (α : Type u) := α
+add_decl_doc PyObjectView
 
 namespace PyObjectView
 
@@ -138,7 +133,6 @@ end PyObjectView
 
 /-! ## HasTyping -/
 
-unseal Py in
 --/-- Holds if {lean}`self` has the Python typing {lean}`T`. -/
 public def PyObject.HasTyping (T : Typing) (self : PyObject) : Prop :=
   self.raw.HasTyping T
@@ -170,7 +164,6 @@ open Internal in
 public def Typing.ofFn (p : PyObject → Prop) : Typing :=
   .ofRawFn fun o => p o.toPyObject
 
-unseal Py in
 open Internal in
 @[simp, grind =] public theorem Typing.ofFn_iff :
   o ⦂ .ofFn p ↔ p o
@@ -199,18 +192,15 @@ public abbrev PyObject.HasType.object := @PyObject.HasTyping.object
 
 namespace Py
 
-unseal Py in
 @[simp, grind! .] public theorem toPyObject_hasTyping  :
   (self : Py T) ⦂ T := self.raw_hasTyping
 
 @[deprecated toPyObject_hasTyping (since := "2026-12-04")]
 public abbrev toPyObject_hasType := @toPyObject_hasTyping
 
-unseal Py in
 @[inline] public def ofPyObject (o : PyObject) (h : o ⦂ T) : Py T :=
   Internal.Py.mk o.raw h
 
-unseal Py in
 @[simp, grind =] public theorem toPyObject_ofPyObject  :
   toPyObject (ofPyObject o h) = o := by rfl
 
@@ -312,6 +302,5 @@ public abbrev NonemptyPy (T : Typing) := Nonempty (Py T)
 public theorem NonemptyPy.intro (o : PyObject) (h : o ⦂ T) : NonemptyPy T :=
   ⟨.ofPyObject o h⟩
 
-unseal Py in
 public instance : NonemptyPy object :=
   ⟨⟨Classical.ofNonempty, .object⟩⟩

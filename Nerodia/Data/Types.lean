@@ -196,7 +196,7 @@ Equivalently, a [{lit}`PyTypeObject`][1] pointer managed by Lean.
 
 [1]: https://docs.python.org/3/c-api/type.html#c.PyTypeObject
 -/
-public abbrev PyType := PyObjectView <| Py type
+public abbrev PyType := Py type
 
 public instance : ViewPy type PyType := ⟨rfl⟩
 
@@ -221,7 +221,7 @@ public instance : CoeDep Typing baseException TypeExpr := ⟨.baseException⟩
 public instance : ToTypeExpr baseException := ⟨baseException⟩
 
 /-- A Python base exception object. That is, an instance of {lit}`BaseException`. -/
-public abbrev PyBaseException := PyObjectView <| Py baseException
+public abbrev PyBaseException := Py baseException
 
 public instance : ViewPy baseException PyBaseException := ⟨rfl⟩
 
@@ -268,7 +268,7 @@ public instance : CoeDep Typing str TypeExpr := ⟨.str⟩
 public instance : ToTypeExpr str := ⟨str⟩
 
 /-- A Python unicode object. That is, an instance of {lit}`str`. -/
-public abbrev PyStr := PyObjectView <| Py str
+public abbrev PyStr := Py str
 
 public instance : ViewPy str PyStr := ⟨rfl⟩
 
@@ -293,7 +293,7 @@ public instance : CoeDep Typing bytes TypeExpr := ⟨.bytes⟩
 public instance : ToTypeExpr bytes := ⟨bytes⟩
 
 /-- A Python bytes object. That is, an instance of {lit}`bytes`. -/
-public abbrev PyBytes := PyBufferView <| PyObjectView <| Py bytes
+public abbrev PyBytes := PyBufferView <| Py bytes
 
 public instance : ViewPy bytes PyBytes := ⟨rfl⟩
 
@@ -331,7 +331,7 @@ public instance : CoeDep Typing int TypeExpr := ⟨.int⟩
 public instance : ToTypeExpr int := ⟨int⟩
 
 /-- A Python long object. That is, an instance of {lit}`int`. -/
-public abbrev PyInt := PyObjectView <| Py int
+public abbrev PyInt := Py int
 
 public instance : ViewPy int PyInt := ⟨rfl⟩
 
@@ -367,7 +367,7 @@ public instance : CoeDep Typing float TypeExpr := ⟨.float⟩
 public instance : ToTypeExpr float := ⟨float⟩
 
 /-- A Python float object. That is, an instance of {lit}`float`. -/
-public abbrev PyFloat := PyObjectView <| Py float
+public abbrev PyFloat := Py float
 
 public instance : ViewPy float PyFloat := ⟨rfl⟩
 
@@ -392,7 +392,7 @@ public instance : CoeDep Typing moduleType TypeExpr := ⟨.moduleType⟩
 public instance : ToTypeExpr moduleType := ⟨moduleType⟩
 
 /-- A Python module object. That is, an instance of {lit}`types.ModuleType`. -/
-public abbrev PyModule := PyObjectView <| Py moduleType
+public abbrev PyModule := Py moduleType
 
 public instance : ViewPy moduleType PyModule := ⟨rfl⟩
 
@@ -427,7 +427,7 @@ theorem PyEnvironment.noneObj_hasTyping {env} : noneObj env ⦂ none := by
   simp [PyEnvironment.noneObj, Typing.none]
 
 /-- A Python {lit}`None` constant. -/
-public abbrev PyNone := PyObjectView <| Py none
+public abbrev PyNone := Py none
 
 public instance : ViewPy none PyNone := ⟨rfl⟩
 
@@ -485,7 +485,7 @@ theorem PyEnvironment.falseObj_hasTyping {env} : falseObj env ⦂ false := by
   simp [PyEnvironment.falseObj, Typing.false]
 
 /-- A Python {lit}`False` constant. -/
-public abbrev PyFalse := PyBoolView <| PyObjectView <| Py false
+public abbrev PyFalse := PyBoolView <| Py false
 
 public instance : ViewPy false PyFalse := ⟨rfl⟩
 
@@ -526,7 +526,7 @@ theorem PyEnvironment.trueObj_hasTyping {env} : trueObj env ⦂ true := by
   simp [PyEnvironment.trueObj, Typing.true]
 
 /-- A Python {lit}`True` constant. -/
-public abbrev PyTrue := PyBoolView <| PyObjectView <| Py true
+public abbrev PyTrue := PyBoolView <| Py true
 
 public instance : ViewPy true PyTrue := ⟨rfl⟩
 
@@ -586,7 +586,7 @@ public instance : PromotableB int bool := ⟨bool_subset_int⟩
 end Typing
 
 /-- A Python boolean object. That is, an instance of {lit}`bool`. -/
-public abbrev PyBool := PyObjectView <| Py bool
+public abbrev PyBool := Py bool
 
 public instance : ViewPy bool PyBool := ⟨rfl⟩
 
@@ -655,7 +655,7 @@ public instance : PromotableB baseException exception :=
   ⟨Promotable.infer (U := exceptHint _)⟩
 
 /-- A weakly typed instance of {lit}`Exception`. -/
-public abbrev PyException := PyBaseExceptionView <| PyObjectView <| Py exception
+public abbrev PyException := PyBaseExceptionView <| Py exception
 
 public instance : ViewPy exception PyException := ⟨rfl⟩
 
@@ -684,7 +684,7 @@ public instance : PromotableB baseException eofError :=
   ⟨Promotable.infer (U := exceptHint _)⟩
 
 /-- A weakly typed instance of {lit}`EOFError`. -/
-public abbrev PyEOFError := PyBaseExceptionView <| PyObjectView <| Py eofError
+public abbrev PyEOFError := PyBaseExceptionView <| Py eofError
 
 public instance : ViewPy eofError PyEOFError := ⟨rfl⟩
 
@@ -713,7 +713,7 @@ public instance : PromotableB baseException osError :=
   ⟨Promotable.infer (U := exceptHint _)⟩
 
 /-- A weakly typed instance of {lit}`OSError`. -/
-public abbrev PyOSError := PyBaseExceptionView <| PyObjectView <| Py osError
+public abbrev PyOSError := PyBaseExceptionView <| Py osError
 
 public instance : ViewPy osError PyOSError := ⟨rfl⟩
 
@@ -742,7 +742,7 @@ public instance : PromotableB baseException systemError :=
   ⟨Promotable.infer (U := exceptHint _)⟩
 
 /-- A weakly typed instance of {lit}`SystemError`. -/
-public abbrev PySystemError := PyBaseExceptionView <| PyObjectView <| Py systemError
+public abbrev PySystemError := PyBaseExceptionView <| Py systemError
 
 public instance : ViewPy systemError PySystemError := ⟨rfl⟩
 
@@ -771,7 +771,7 @@ public instance : PromotableB baseException typeError :=
   ⟨Promotable.infer (U := exceptHint _)⟩
 
 /-- A weakly typed instance of {lit}`TypeError`. -/
-public abbrev PyTypeError := PyBaseExceptionView <| PyObjectView <| Py typeError
+public abbrev PyTypeError := PyBaseExceptionView <| Py typeError
 
 public instance : ViewPy typeError PyTypeError := ⟨rfl⟩
 
@@ -800,7 +800,7 @@ public instance : PromotableB baseException valueError :=
   ⟨Promotable.infer (U := exceptHint _)⟩
 
 /-- A weakly typed instance of {lit}`ValueError`. -/
-public abbrev PyValueError := PyBaseExceptionView <| PyObjectView <| Py valueError
+public abbrev PyValueError := PyBaseExceptionView <| Py valueError
 
 public instance : ViewPy valueError PyValueError := ⟨rfl⟩
 
@@ -829,6 +829,6 @@ public instance : PromotableB baseException runtimeError :=
   ⟨Promotable.infer (U := exceptHint _)⟩
 
 /-- A weakly typed instance of {lit}`RuntimeError`. -/
-public abbrev PyRuntimeError := PyBaseExceptionView <| PyObjectView <| Py runtimeError
+public abbrev PyRuntimeError := PyBaseExceptionView <| Py runtimeError
 
 public instance : ViewPy runtimeError PyRuntimeError := ⟨rfl⟩

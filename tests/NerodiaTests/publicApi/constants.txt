@@ -103,7 +103,7 @@ Nerodia.PromotableRtl.intro
 Nerodia.PromotableT
 Nerodia.PromotableT.infer
 Nerodia.PromotableT.intro
-Nerodia.Py (irreducible)
+Nerodia.Py (type abbrev)
 Nerodia.Py.attachType
 Nerodia.Py.attachType_spec
 Nerodia.Py.ext
