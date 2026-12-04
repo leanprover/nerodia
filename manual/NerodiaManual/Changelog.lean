@@ -50,6 +50,8 @@ tag := "lean-v4.36"
 shortTitle := "lean-v4.36"
 %%%
 
+- Deprecated and renamed `PyObject.HasType` to {lean}`PyObject.HasTyping`.
+
 - Removed API deprecated in Nerodia for Lean 4.34.
 
 # Nerodia for Lean 4.35

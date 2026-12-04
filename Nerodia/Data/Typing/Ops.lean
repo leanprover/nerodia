@@ -75,9 +75,12 @@ add_decl_doc Subset
   T ⊆ U ↔ ∀ o, o ⦂ T → o ⦂ U
 := Iff.intro id id
 
-public theorem Subset.hasType_of_hasType
+public theorem Subset.hasTyping_of_hasTyping
   {T U : Typing} (h : T ⊆ U) (ho : o ⦂ T)
 : o ⦂ U := subset_iff_forall.mp h o ho
+
+@[deprecated Subset.hasTyping_of_hasTyping (since := "2026-12-04")]
+public abbrev Subset.hasType_of_hasType := @Subset.hasTyping_of_hasTyping
 
 @[refl] public theorem Subset.refl (T : Typing) : T ⊆ T :=
   subset_iff_forall.mpr fun _ => id
@@ -86,33 +89,45 @@ public theorem Subset.rfl {T : Typing} : T ⊆ T :=
   .refl T
 
 public theorem Subset.trans {T U V : Typing} (h₁ : T ⊆ U) (h₂ : U ⊆ V) : T ⊆ V :=
-  subset_iff_forall.mpr fun _ h => h₂.hasType_of_hasType (h₁.hasType_of_hasType h)
+  subset_iff_forall.mpr fun _ h => h₂.hasTyping_of_hasTyping (h₁.hasTyping_of_hasTyping h)
 
 end Typing
 
-public theorem PyObject.HasType.left
+public theorem PyObject.HasTyping.left
   {T U : Typing} (h : o ⦂ T ∩ U) : o ⦂ T
 := Typing.inter_iff_and.mp h |>.left
 
-public theorem PyObject.HasType.right
+@[deprecated PyObject.HasTyping.left (since := "2026-12-04")]
+public abbrev PyObject.HasType.left := @PyObject.HasTyping.left
+
+public theorem PyObject.HasTyping.right
   {T U : Typing} (h : o ⦂ T ∩ U) : o ⦂ U
 := Typing.inter_iff_and.mp h |>.right
 
-public theorem PyObject.HasType.union_left
+@[deprecated PyObject.HasTyping.right (since := "2026-12-04")]
+public abbrev PyObject.HasType.right := @PyObject.HasTyping.right
+
+public theorem PyObject.HasTyping.union_left
   {T U : Typing} (h : o ⦂ T) : o ⦂ T ∪ U
 := Typing.union_iff_or.mpr <| .inl h
 
+@[deprecated PyObject.HasTyping.union_left (since := "2026-12-04")]
+public abbrev PyObject.HasType.union_left := @PyObject.HasTyping.union_left
+
 public instance [NonemptyPy T] : NonemptyPy (T ∪ U) :=
   let o : Py T := Classical.ofNonempty
-  ⟨.ofPyObject o o.toPyObject_hasType.union_left⟩
+  ⟨.ofPyObject o o.toPyObject_hasTyping.union_left⟩
 
-public theorem PyObject.HasType.union_right
+public theorem PyObject.HasTyping.union_right
   {T U : Typing} (h : o ⦂ U) : o ⦂ T ∪ U
 := Typing.union_iff_or.mpr <| .inr h
 
+@[deprecated PyObject.HasTyping.union_right (since := "2026-12-04")]
+public abbrev PyObject.HasType.union_right := @PyObject.HasTyping.union_right
+
 public instance [NonemptyPy U] : NonemptyPy (T ∪ U) :=
   let o : Py U := Classical.ofNonempty
-  ⟨.ofPyObject o o.toPyObject_hasType.union_right⟩
+  ⟨.ofPyObject o o.toPyObject_hasTyping.union_right⟩
 
 /-! ## Inter-Operation Relations -/
 

@@ -14,7 +14,7 @@ namespace Nerodia
 public protected structure Internal.Py (T : Typing) where
   private mk ::
     private raw : Py.Raw
-    private raw_hasType : raw.HasType T
+    private raw_hasTyping : raw.HasTyping T
 
 /-- A typed Python object. -/
 @[irreducible, expose] -- for codegen
@@ -136,18 +136,18 @@ public instance [ToPyObject α] :
 
 end PyObjectView
 
-/-! ## HasType -/
+/-! ## HasTyping -/
 
 unseal Py in
 --/-- Holds if {lean}`self` has the Python typing {lean}`T`. -/
-public def PyObject.HasType (T : Typing) (self : PyObject) : Prop :=
-  self.raw.HasType T
+public def PyObject.HasTyping (T : Typing) (self : PyObject) : Prop :=
+  self.raw.HasTyping T
 
 public section
-scoped notation:50 a:51 " ⦂ " T:51 => Nerodia.PyObject.HasType T a
+scoped notation:50 a:51 " ⦂ " T:51 => Nerodia.PyObject.HasTyping T a
 end
 
-recommended_spelling "hasType" for "⦂" in [«term_⦂_»]
+recommended_spelling "hasTyping" for "⦂" in [«term_⦂_»]
 
 /--
 {given -show}`o : PyObject, T : Typing`
@@ -160,7 +160,11 @@ add_decl_doc «term_⦂_»
 Holds if {lean}`self` has the Python typing {lean}`T`.
 Written as {lean}`self ⦂ T`.
 -/
-add_decl_doc PyObject.HasType
+add_decl_doc PyObject.HasTyping
+
+@[deprecated PyObject.HasTyping (since := "2026-12-04")]
+public abbrev PyObject.HasType (T : Typing) (self : PyObject) : Prop :=
+  self.HasTyping T
 
 open Internal in
 public def Typing.ofFn (p : PyObject → Prop) : Typing :=
@@ -173,28 +177,34 @@ open Internal in
 := by
   cases o
   simp [
-    Typing.ofFn, PyObject.HasType,
-    Py.Raw.HasType.ofRawFn_iff, Py.Raw.toPyObject
+    Typing.ofFn, PyObject.HasTyping,
+    Py.Raw.HasTyping.ofRawFn_iff, Py.Raw.toPyObject
   ]
 
 open Internal in
 @[ext, grind ext] public theorem Typing.ext
   (h : ∀ o : PyObject, o ⦂ T ↔ o ⦂ U)
 : T = U := by
-  apply Py.Raw.HasType.ext
+  apply Py.Raw.HasTyping.ext
   intro o
   specialize h o.toPyObject
-  simpa [PyObject.HasType, Py.Raw.toPyObject] using h
+  simpa [PyObject.HasTyping, Py.Raw.toPyObject] using h
 
 open Internal in
-@[simp, grind .] public theorem PyObject.HasType.object : o ⦂ object :=
-  Py.Raw.HasType.object
+@[simp, grind .] public theorem PyObject.HasTyping.object : o ⦂ object :=
+  Py.Raw.HasTyping.object
+
+@[deprecated PyObject.HasTyping.object (since := "2026-12-04")]
+public abbrev PyObject.HasType.object := @PyObject.HasTyping.object
 
 namespace Py
 
 unseal Py in
-@[simp, grind! .] public theorem toPyObject_hasType  :
-  (self : Py T) ⦂ T := self.raw_hasType
+@[simp, grind! .] public theorem toPyObject_hasTyping  :
+  (self : Py T) ⦂ T := self.raw_hasTyping
+
+@[deprecated toPyObject_hasTyping (since := "2026-12-04")]
+public abbrev toPyObject_hasType := @toPyObject_hasTyping
 
 unseal Py in
 @[inline] public def ofPyObject (o : PyObject) (h : o ⦂ T) : Py T :=

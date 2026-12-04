@@ -16,12 +16,12 @@ open Classical in
 def PyObject.isNone (self : @& PyObject) : Bool :=
   self ⦂ none
 
-theorem PyObject.isNone_iff_hasType : isNone o ↔ o ⦂ none := by
+theorem PyObject.isNone_iff_hasTyping : isNone o ↔ o ⦂ none := by
   simp [PyObject.isNone]
 
 open PyObject in
 public instance : DecidablePy none := private_decl%
-  (Internal.decPy isNone fun _ => isNone_iff_hasType)
+  (Internal.decPy isNone fun _ => isNone_iff_hasTyping)
 
 public instance [DecidablePy T] : DecidablePy (.optional T) := private_decl%
   fun x => decidable_of_iff' (x ⦂ T ∪ none) <| by rw [Typing.optional_eq_union_none]

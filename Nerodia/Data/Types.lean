@@ -56,16 +56,16 @@ def typeHint (ty : TypeExpr) : Typing :=
 
 instance : ToTypeExpr (typeHint ty) := ⟨ty⟩
 
-@[simp, grind .] theorem PyObject.withTypeHint_hasType_typeHint :
+@[simp, grind .] theorem PyObject.withTypeHint_hasTyping_typeHint :
   withTypeHint ty o ⦂ typeHint ty
 := by simp [typeHint, PyObject.withTypeHint]
 
 instance : NonemptyPy (typeHint ty) :=
-  ⟨.ofPyObject (.withTypeHint ty Classical.ofNonempty) PyObject.withTypeHint_hasType_typeHint⟩
+  ⟨.ofPyObject (.withTypeHint ty Classical.ofNonempty) PyObject.withTypeHint_hasTyping_typeHint⟩
 
 @[inherit_doc PyObject.withTypeHint]
 nonrec def Py.cast (o : Py T) (ty : TypeExpr) : Py (typeHint ty) :=
-  .ofPyObject (o.toPyObject.withTypeHint ty) PyObject.withTypeHint_hasType_typeHint
+  .ofPyObject (o.toPyObject.withTypeHint ty) PyObject.withTypeHint_hasTyping_typeHint
 
 /-! ### Buffer -/
 
@@ -157,14 +157,14 @@ open Internal in
 noncomputable def PyObject.ofKind (k : Py.Kind) : PyObject :=
   .ofModel {Classical.ofNonempty (α := Py.Model) with kind := k}
 
-@[simp, grind .] theorem PyObject.ofKind_hasType_kind :
+@[simp, grind .] theorem PyObject.ofKind_hasTyping_kind :
   .ofKind k ⦂ .kind k
 := by simp [Typing.kind, PyObject.ofKind]
 
 instance : NonemptyPy (.kind k) :=
-  ⟨.ofPyObject (.ofKind k) PyObject.ofKind_hasType_kind⟩
+  ⟨.ofPyObject (.ofKind k) PyObject.ofKind_hasTyping_kind⟩
 
-@[simp] theorem PyObject.withTypeHint_hasType_kind_iff :
+@[simp] theorem PyObject.withTypeHint_hasTyping_kind_iff :
    o.withTypeHint ty ⦂ .kind k ↔ o ⦂ .kind k
 := by simp [PyObject.withTypeHint, Typing.kind]
 
@@ -442,7 +442,7 @@ public protected def Typing.none : Typing :=
 public instance : CoeDep (Option α) none Typing := ⟨.none⟩
 public instance : ToTypeExpr none := ⟨none⟩
 
-theorem PyEnvironment.noneObj_hasType {env} : noneObj env ⦂ none := by
+theorem PyEnvironment.noneObj_hasTyping {env} : noneObj env ⦂ none := by
   simp [PyEnvironment.noneObj, Typing.none]
 
 /-- A Python {lit}`None` constant. -/
@@ -451,7 +451,7 @@ public abbrev PyNone := PyObjectView <| Py none
 public instance : ViewPy none PyNone := ⟨rfl⟩
 
 public noncomputable def Internal.Nerodia.PyEnvironment.noneCore (env : @& PyEnvironment) : PyNone :=
-  .ofPyObject env.noneObj env.noneObj_hasType
+  .ofPyObject env.noneObj env.noneObj_hasTyping
 
 public instance : NonemptyPy none :=
   ⟨Internal.Nerodia.PyEnvironment.noneCore Classical.ofNonempty⟩
@@ -500,7 +500,7 @@ public protected def Typing.false : Typing :=
 public instance : CoeDep Bool false Typing := ⟨.false⟩
 public instance : ToTypeExpr false := ⟨false⟩
 
-theorem PyEnvironment.falseObj_hasType {env} : falseObj env ⦂ false := by
+theorem PyEnvironment.falseObj_hasTyping {env} : falseObj env ⦂ false := by
   simp [PyEnvironment.falseObj, Typing.false]
 
 /-- A Python {lit}`False` constant. -/
@@ -509,7 +509,7 @@ public abbrev PyFalse := PyBoolView <| PyObjectView <| Py false
 public instance : ViewPy false PyFalse := ⟨rfl⟩
 
 public noncomputable def Internal.Nerodia.PyEnvironment.falseCore (env : @& PyEnvironment) : PyFalse :=
-  .ofPyObject env.falseObj env.falseObj_hasType
+  .ofPyObject env.falseObj env.falseObj_hasTyping
 
 public instance : NonemptyPy false :=
   ⟨Internal.Nerodia.PyEnvironment.falseCore Classical.ofNonempty⟩
@@ -541,7 +541,7 @@ public protected def Typing.true : Typing :=
 public instance : CoeDep Bool true Typing := ⟨.true⟩
 public instance : ToTypeExpr true := ⟨true⟩
 
-theorem PyEnvironment.trueObj_hasType {env} : trueObj env ⦂ true := by
+theorem PyEnvironment.trueObj_hasTyping {env} : trueObj env ⦂ true := by
   simp [PyEnvironment.trueObj, Typing.true]
 
 /-- A Python {lit}`True` constant. -/
@@ -550,7 +550,7 @@ public abbrev PyTrue := PyBoolView <| PyObjectView <| Py true
 public instance : ViewPy true PyTrue := ⟨rfl⟩
 
 public noncomputable def Internal.Nerodia.PyEnvironment.trueCore (env : @& PyEnvironment) : PyTrue :=
-  .ofPyObject env.trueObj env.trueObj_hasType
+  .ofPyObject env.trueObj env.trueObj_hasTyping
 
 public instance : NonemptyPy true :=
   ⟨Internal.Nerodia.PyEnvironment.trueCore Classical.ofNonempty⟩

@@ -112,7 +112,8 @@ Nerodia.Py.ofPyObject
 Nerodia.Py.promote
 Nerodia.Py.toPyObject
 Nerodia.Py.toPyObject_eq_self
-Nerodia.Py.toPyObject_hasType
+Nerodia.Py.toPyObject_hasType (deprecated)
+Nerodia.Py.toPyObject_hasTyping
 Nerodia.Py.toPyObject_ofPyObject
 Nerodia.Py.toPyObject_promote
 Nerodia.Py.toPy_eq_toPyObject
@@ -218,14 +219,22 @@ Nerodia.PyNever.elim (irreducible)
 Nerodia.PyNone (type abbrev)
 Nerodia.PyOSError (type abbrev)
 Nerodia.PyObject (type abbrev)
-Nerodia.PyObject.HasType
-Nerodia.PyObject.HasType.left
-Nerodia.PyObject.HasType.not_never
-Nerodia.PyObject.HasType.object
-Nerodia.PyObject.HasType.promote
-Nerodia.PyObject.HasType.right
-Nerodia.PyObject.HasType.union_left
-Nerodia.PyObject.HasType.union_right
+Nerodia.PyObject.HasType (deprecated)
+Nerodia.PyObject.HasType.left (deprecated)
+Nerodia.PyObject.HasType.not_never (deprecated)
+Nerodia.PyObject.HasType.object (deprecated)
+Nerodia.PyObject.HasType.promote (deprecated)
+Nerodia.PyObject.HasType.right (deprecated)
+Nerodia.PyObject.HasType.union_left (deprecated)
+Nerodia.PyObject.HasType.union_right (deprecated)
+Nerodia.PyObject.HasTyping
+Nerodia.PyObject.HasTyping.left
+Nerodia.PyObject.HasTyping.not_never
+Nerodia.PyObject.HasTyping.object
+Nerodia.PyObject.HasTyping.promote
+Nerodia.PyObject.HasTyping.right
+Nerodia.PyObject.HasTyping.union_left
+Nerodia.PyObject.HasTyping.union_right
 Nerodia.PyObject.attachType
 Nerodia.PyObject.bytes
 Nerodia.PyObject.call0
@@ -326,7 +335,8 @@ Nerodia.TypeExpr.union
 Nerodia.TypeExpr.valueError (irreducible)
 Nerodia.Typing (irreducible)
 Nerodia.Typing.Subset
-Nerodia.Typing.Subset.hasType_of_hasType
+Nerodia.Typing.Subset.hasType_of_hasType (deprecated)
+Nerodia.Typing.Subset.hasTyping_of_hasTyping
 Nerodia.Typing.Subset.inter_left
 Nerodia.Typing.Subset.inter_right
 Nerodia.Typing.Subset.never

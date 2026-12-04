@@ -54,12 +54,12 @@ public structure Constant where
     deriving Inhabited
 
 unseal Typing in
-public def Internal.Py.Raw.HasType (T : Typing) (o : Py.Raw) : Prop :=
+public def Internal.Py.Raw.HasTyping (T : Typing) (o : Py.Raw) : Prop :=
   T o
 
 unseal Typing in
-public theorem Internal.Py.Raw.HasType.ext
-  {T U : Typing} (h : ∀ o, HasType T o ↔ HasType U o) : T = U
+public theorem Internal.Py.Raw.HasTyping.ext
+  {T U : Typing} (h : ∀ o, HasTyping T o ↔ HasTyping U o) : T = U
 := funext fun o => propext (h o)
 
 unseal Typing in
@@ -68,8 +68,8 @@ public def Internal.Nerodia.Typing.ofRawFn (p : Py.Raw → Prop) : Typing :=
 
 unseal Typing in
 open Internal in
-public theorem Internal.Py.Raw.HasType.ofRawFn_iff :
-  HasType (.ofRawFn p) o ↔ p o
+public theorem Internal.Py.Raw.HasTyping.ofRawFn_iff :
+  HasTyping (.ofRawFn p) o ↔ p o
 := Iff.intro id id
 
 /-! ## object -/
@@ -96,5 +96,5 @@ public instance : CoeDep Constant object TypeExpr := ⟨.object⟩
 public instance : ToTypeExpr object := ⟨object⟩
 
 open Internal Nerodia in
-public theorem Internal.Py.Raw.HasType.object : HasType .object o := by
-  simp [Typing.object, Typing.ofRawFn, HasType]
+public theorem Internal.Py.Raw.HasTyping.object : HasTyping .object o := by
+  simp [Typing.object, Typing.ofRawFn, HasTyping]

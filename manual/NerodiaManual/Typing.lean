@@ -33,7 +33,7 @@ which takes as a type parameter a {lean}`Typing`. For example, an instance of
 
 {docstring Nerodia.Py}
 {docstring Nerodia.Typing}
-{docstring Nerodia.PyObject.HasType}
+{docstring Nerodia.PyObject.HasTyping}
 {docstring Nerodia.PyObject.attachType}
 
 # Weak Typing
