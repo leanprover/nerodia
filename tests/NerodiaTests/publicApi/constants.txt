@@ -58,7 +58,7 @@ Nerodia.CodecErrors.surrogateEscape
 Nerodia.CodecErrors.surrogatePass
 Nerodia.CodecErrors.toString (proj)
 Nerodia.CodecErrors.xmlCharRefReplace
-Nerodia.Constant
+Nerodia.Constant (deprecated)
 Nerodia.DecidablePy (type abbrev)
 Nerodia.IO.toPyIO
 Nerodia.IsPy
@@ -382,6 +382,7 @@ Nerodia.Typing.runtimeError
 Nerodia.Typing.str
 Nerodia.Typing.subset_iff_forall
 Nerodia.Typing.systemError
+Nerodia.Typing.toTypeExpr (alias)
 Nerodia.Typing.true
 Nerodia.Typing.type
 Nerodia.Typing.typeError
@@ -393,20 +394,21 @@ Nerodia.Typing.valueError
 Nerodia.ViewPy
 Nerodia.ViewPy.eq_py
 Nerodia.ViewPy.mk
-Nerodia.any
-Nerodia.baseException
-Nerodia.bool
-Nerodia.buffer
-Nerodia.bytes
+Nerodia.any (alias)
+Nerodia.baseException (alias)
+Nerodia.bool (alias)
+Nerodia.buffer (alias)
+Nerodia.bytes (alias)
 Nerodia.decode
-Nerodia.eofError
-Nerodia.exception
-Nerodia.float
+Nerodia.eofError (alias)
+Nerodia.exception (alias)
+Nerodia.float (alias)
+Nerodia.getPyEnvironment (alias)
 Nerodia.getPyFalse
 Nerodia.getPyNone
 Nerodia.getPyTrue
 Nerodia.import
-Nerodia.int
+Nerodia.int (alias)
 Nerodia.mkPyBool
 Nerodia.mkPyBytes
 Nerodia.mkPyFin
@@ -425,10 +427,11 @@ Nerodia.mkPyUInt32
 Nerodia.mkPyUInt64
 Nerodia.mkPyUInt8
 Nerodia.mkPyUSize
-Nerodia.moduleType
-Nerodia.never
-Nerodia.object
-Nerodia.osError
+Nerodia.moduleType (alias)
+Nerodia.never (alias)
+Nerodia.null (alias)
+Nerodia.object (alias)
+Nerodia.osError (alias)
 Nerodia.raise
 Nerodia.raiseIOError
 Nerodia.raisePyEOFError
@@ -436,12 +439,13 @@ Nerodia.raisePyOSError
 Nerodia.raisePyRuntimeError
 Nerodia.raisePyTypeError
 Nerodia.raisePyValueError
-Nerodia.runtimeError
-Nerodia.str
-Nerodia.systemError
+Nerodia.runtimeError (alias)
+Nerodia.str (alias)
+Nerodia.systemError (alias)
+Nerodia.toPy (alias)
 Nerodia.toPy_eq_promote
 Nerodia.toPy_eq_self
-Nerodia.type
-Nerodia.typeError
-Nerodia.valueError
+Nerodia.type (alias)
+Nerodia.typeError (alias)
+Nerodia.valueError (alias)
 Nerodia.«term_⦂_»

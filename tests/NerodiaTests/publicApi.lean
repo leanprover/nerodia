@@ -31,12 +31,14 @@ meta def publicApi (mode : Mode) : MetaM Unit := do
       if Meta.isInstanceCore env n then return true
       n := n.getPrefix
     return false
+  let inScope (name : Name) : Bool :=
+    (`Nerodia).isPrefixOf name &&
+    !(`Nerodia.Internal).isPrefixOf name &&
+    !(`Nerodia.Compiler).isPrefixOf name
   let mut defs := #[]
   let mut insts := #[]
   for (name, info) in env.constants.toList do
-    unless (`Nerodia).isPrefixOf name do continue
-    if (`Nerodia.Internal).isPrefixOf name then continue
-    if (`Nerodia.Compiler).isPrefixOf name then continue
+    unless inScope name do continue
     -- Skip auto-generated auxiliaries (e.g., `casesOn`, `noConfusion`)
     if info matches .recInfo _ then continue
     if name.isInternalDetail || isAuxRecursor env name || isNoConfusion env name then
@@ -50,12 +52,18 @@ meta def publicApi (mode : Mode) : MetaM Unit := do
       insts := insts.push name
     else
       defs := defs.push name
+  -- Aliases (i.e., `export`) of public definitions
+  let aliases : NameSet := getAliasState env |>.fold (init := {}) fun s name targets =>
+    if inScope name && targets.any expEnv.contains then s.insert name else s
+  defs := defs ++ aliases.toArray
   let rec isType
     | .sort _ => true
     | .forallE (body := b) .. => isType b
     | _ => false
   let newConstants := defs.qsort (·.toString < ·.toString) |>.map fun name =>
-    if Linter.isDeprecated env name then
+    if aliases.contains name then
+      s!"{name} (alias)"
+    else if Linter.isDeprecated env name then
       s!"{name} (deprecated)"
     else if env.hasExposedBody name then
       if getReducibilityStatusCore env name matches .irreducible then

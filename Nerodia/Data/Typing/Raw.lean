@@ -39,6 +39,7 @@ namespace Typing
 export ToTypeExpr (toTypeExpr)
 end Typing
 
+set_option linter.deprecated false in
 /--
 Auxiliary type used for values representing a static Python constant.
 
@@ -48,6 +49,7 @@ content, they simply reserve names that can be coerced into other types (e.g.,
 
 **Users of Nerodia should not define values of this type themselves.**
 -/
+@[deprecated "Deprecated without replacement." (since := "2026-12-04")]
 public structure Constant where
   private mk ::
     private val : NonScalar
@@ -74,25 +76,24 @@ public theorem Internal.Py.Raw.HasTyping.ofRawFn_iff :
 
 /-! ## object -/
 
+open Internal in
 /--
 The ultimate Python base class, [{lit}`object`][1].
 
+This is the top (⊤) element of the set of typings.
+
 [1]: https://docs.python.org/3/library/functions.html#object
 -/
-public opaque object : Constant
-
-open Internal in
-/-- Python {lit}`object`. The top (⊤) element of the set of typings. -/
 public def Typing.object : Typing :=
   .ofRawFn fun _ => True
 
-public instance : CoeDep Constant object Typing := ⟨.object⟩
+export Typing (object)
 
 @[inline, irreducible, expose] -- for Nerodia compiler reduction
 public protected def TypeExpr.object : TypeExpr :=
   ⟨"object"⟩
 
-public instance : CoeDep Constant object TypeExpr := ⟨.object⟩
+public instance : CoeDep Typing object TypeExpr := ⟨.object⟩
 public instance : ToTypeExpr object := ⟨object⟩
 
 open Internal Nerodia in

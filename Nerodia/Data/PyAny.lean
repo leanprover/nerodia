@@ -19,11 +19,9 @@ but it has different type class instances.
 
 [1]: https://typing.python.org/en/latest/spec/special-types.html#any
 -/
-public opaque any : Constant
-
 @[irreducible] public def Typing.any : Typing := .object
 
-public instance : CoeDep Constant any Typing := ⟨.any⟩
+export Typing (any)
 
 @[simp, grind =] public theorem Typing.any_eq_object : any = object := by
   unfold any; rfl
