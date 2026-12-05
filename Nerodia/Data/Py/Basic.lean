@@ -237,7 +237,7 @@ the Lean view type corresponding to the Python typing {lean}`T`.
 While {lean}`Py T` is the uniform Lean data type that attaches a typing to a
 Python object, it is not equipped with the dot notation methods specific to said
 type. Instead, the dot notation is defined on definitionally equal view types
-(e.g., {name (scope := "Nerodia.Data.Types")}`PyStr`). {lean}`ViewPy` serves to
+(e.g., {name (scope := "Nerodia.Data.PyStr.Type")}`PyStr`). {lean}`ViewPy` serves to
 bridge the two, synthesizing the view type {lean}`α` from its respective typing
 {lean}`T`.
 -/

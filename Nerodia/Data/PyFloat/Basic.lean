@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mac Malone, Claude Code
 -/
 module
-public import Nerodia.Data.Types
+public import Nerodia.Data.PyFloat.Type
 public import Nerodia.Control.CPyIO
 
 /-!

@@ -4,10 +4,20 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mac Malone
 -/
 module
-public import Nerodia.Data.Types
+public import Nerodia.Data.PyBytes.Type
 public import Nerodia.Control.CPyIO
 
 namespace Nerodia
+
+open Classical in
+/-- Returns whether {lean}`self` is an instance of {lit}`bytes`. -/
+@[extern "nerodia_py_object_is_bytes_instance"]
+def PyObject.isBytesInstance (self : @& PyObject) : Bool :=
+  self ⦂ bytes
+
+open PyObject in
+public instance : DecidablePy bytes := private_decl%
+  (Internal.decPy isBytesInstance (by simp [isBytesInstance]))
 
 /-- Creates a Python {lit}`bytes` object from a Lean {name}`ByteArray`. -/
 @[extern "nerodia_mk_py_bytes"]

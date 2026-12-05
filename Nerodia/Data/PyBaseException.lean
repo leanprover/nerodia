@@ -6,3 +6,4 @@ Authors: Mac Malone
 module
 public import Nerodia.Data.PyBaseException.Basic
 public import Nerodia.Data.PyBaseException.SPrint
+public import Nerodia.Data.PyBaseException.Subtypes

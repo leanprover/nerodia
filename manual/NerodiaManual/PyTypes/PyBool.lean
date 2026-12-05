@@ -5,7 +5,7 @@ Author: Mac Malone
 -/
 module
 public import VersoManual
-import all Nerodia.Data.Types
+import all Nerodia.Data.PyBool.Type
 import all Nerodia.Data.PyBool.Basic
 meta import Nerodia.Control.PyIO
 import NerodiaManual.Meta.Precompile

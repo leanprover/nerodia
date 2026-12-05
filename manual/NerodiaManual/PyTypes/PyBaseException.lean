@@ -5,7 +5,8 @@ Author: Mac Malone
 -/
 module
 public import VersoManual
-import all Nerodia.Data.Types
+import all Nerodia.Data.PyBaseException.Type
+import all Nerodia.Data.PyBaseException.Subtypes
 import all Nerodia.Data.PyBaseException.Basic
 import all Nerodia.Data.PyBaseException.SPrint
 import all Nerodia.Data.Exceptions

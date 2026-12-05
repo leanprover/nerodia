@@ -6,4 +6,5 @@ Authors: Mac Malone
 module
 public import Nerodia.Data.Typing.Raw
 public import Nerodia.Data.Typing.Ops
+public import Nerodia.Data.Typing.KindHint
 public import Nerodia.Data.Typing.Promotable

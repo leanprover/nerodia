@@ -5,7 +5,7 @@ Author: Mac Malone
 -/
 module
 public import VersoManual
-import all Nerodia.Data.Types
+import all Nerodia.Data.PyModule.Type
 import all Nerodia.Data.PyModule.Basic
 
 open Nerodia

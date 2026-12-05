@@ -5,7 +5,8 @@ Authors: Mac Malone
 -/
 module
 public import Nerodia.Data.Codec
-public import Nerodia.Data.Types
+public import Nerodia.Data.PyStr.Type
+public import Nerodia.Data.PyBytes.Type
 public import Nerodia.Control.CPyIO
 meta import Nerodia.Internal.ViewMethod
 

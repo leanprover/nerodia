@@ -5,7 +5,7 @@ Authors: Mac Malone
 -/
 module
 import Nerodia.Data.CPtr
-public import Nerodia.Data.Types
+public import Nerodia.Data.PyModule.Type
 public import Nerodia.Data.Exceptions
 public import Nerodia.Data.OfMkPy.OfPyArg
 public import Nerodia.Control.CPyIO
