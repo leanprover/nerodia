@@ -151,7 +151,7 @@ module_facet nerodiacOut (mod) : NerodiacOutput := do
   let inFile := mod.irPath "nerodia.in.json"
   let outFile := mod.irPath "nerodia.out.json"
   let traceFile := mod.irPath "nerodia.trace"
-  let modJob ← mod.leanArts.fetch
+  let modJob ← mod.elabArts.fetch
   let nerodiacJob ← nerodiac.fetch
   modJob.bindM (sync := true) fun _ =>
   nerodiacJob.mapM fun nerodiac => do

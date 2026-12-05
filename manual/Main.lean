@@ -17,11 +17,11 @@ open NerodiaManual
 
 open Verso.Output.Html in
 def staticFavicon :=
-  {{<link rel="icon" href="static/favicon.ico" type="image/x-icon" />}}
+  html%{<link rel="icon" href="static/favicon.ico" type="image/x-icon" />}
 
 open Verso.Output.Html in
 def staticCss :=
-  {{<link rel="stylesheet" href="static/extra.css" />}}
+  html%{<link rel="stylesheet" href="static/extra.css" />}
 
 def config : RenderConfig where
   emitTeX := false

@@ -121,14 +121,14 @@ meta def getExampleContext : DocElabM ExampleContext := do
     modifyEnv fun env => exampleCtx.setState env (some ctx)
     return ctx
 
-meta def addExampleFile (name : System.FilePath) (src : StrLit) : DocElabM Unit := do
+meta def addExampleFile (name : System.FilePath) (src : Lean.Doc.VersoCodeBlock) : DocElabM Unit := do
   let ctx ← getExampleContext
-  let ctx := ctx.addFile name src.getString
+  let ctx := ctx.addFile name src.getVersoCodeBlock
   modifyEnv fun env => exampleCtx.setState env (some ctx)
 
-meta def saveLeanFile (name : System.FilePath) (src : StrLit) : DocElabM Term := do
+meta def saveLeanFile (name : System.FilePath) (src : Lean.Doc.VersoCodeBlock) : DocElabM Term := do
   let ctx ← getExampleContext
-  let ctx := ctx.addFile name src.getString
+  let ctx := ctx.addFile name src.getVersoCodeBlock
   modifyEnv fun env => exampleCtx.setState env (some ctx)
   if skipExamples.get (← getOptions) then
     ``(Block.empty)
@@ -144,7 +144,7 @@ public meta def exampleToml : CodeBlockExpanderOf FileConfig | opts, str => do
   addExampleFile opts.name str
   if opts.show then
     let hl ← tomlContent str
-    ``(Block.other (Block.toml $(quote hl)) #[Block.code $(quote str.getString)])
+    ``(Block.other (Block.toml $(quote hl)) #[Block.code $(quote str.getVersoCodeBlock)])
   else
     ``(Block.empty)
 
@@ -163,7 +163,7 @@ public meta def exampleLean : CodeBlockExpanderOf FileConfig | opts, str => do
       let range := str.raw.getRange?.map (← getFileMap).utf8RangeToLspRange
       let x ← extractHighlights dir modName
       let l ← ``(Block.lean $(quote x) (some $(quote fileName)) $(quote range))
-      ``(Block.other $l #[Block.code $(quote str.getString)])
+      ``(Block.other $l #[Block.code $(quote str.getVersoCodeBlock)])
     else
       ``(Block.empty)
 
@@ -174,7 +174,7 @@ public meta def examplePyTest : CodeBlockExpanderOf Unit | _, str => do
   let ctx ← getExampleContext
   ctx.withTempDir fun dir => do
     let testFile := dir / "test.py"
-    IO.FS.writeFile testFile str.getString
+    IO.FS.writeFile testFile str.getVersoCodeBlock
     let out ← IO.Process.output {
       cmd := "uv"
       args := #["run", testFile.toString]

@@ -16,17 +16,15 @@ open Verso ArgParse Doc Elab Genre.Manual Html Code Highlighted.WebAssets Multi
 open SubVerso.Highlighting Highlighted
 open Lean Elab
 
-open scoped Lean.Doc.Syntax
-
 open Lean.Elab.Tactic.GuardMsgs
 
 public meta section
 
 namespace NerodiaManual
 
-def parserInputString [Monad m] [MonadFileMap m]
-    (str : TSyntax `str) :
-    m String := do
+def parserInputString
+  [Monad m] [MonadFileMap m] [Literal k] (str : TSyntax k)
+: m String := do
   let text ← getFileMap
   let preString := String.Pos.Raw.extract text.source 0 (str.raw.getPos?.getD 0)
   let mut code := ""
@@ -39,7 +37,7 @@ def parserInputString [Monad m] [MonadFileMap m]
   let strOriginal? : Option String := do
     let ⟨start, stop⟩ ← str.raw.getRange?
     start.extract text.source stop
-  code := code ++ strOriginal?.getD str.getString
+  code := code ++ strOriginal?.getD (Literal.decode str)
   return code
 
 def tomlFieldDomain := `Manual.lakeTomlField
@@ -315,36 +313,36 @@ open Verso Output Html in
 partial def Highlighted.toHtml (urlLinks : Bool := true) : Highlighted -> Html
   | .token t s =>
     match t with
-    | .bool _ => {{<span class="bool">{{s}}</span>}}
-    | .string _ => {{<span class="string">{{s}}</span>}}
-    | .num _ => {{<span class="num">{{s}}</span>}}
+    | .bool _ => html%{<span class="bool">{s}</span>}
+    | .string _ => html%{<span class="string">{s}</span>}
+    | .num _ => html%{<span class="num">{s}</span>}
   | .tableHeader hl =>
-    {{<span class="table-header">{{hl.toHtml urlLinks}}</span>}}
+    html%{<span class="table-header">{hl.toHtml urlLinks}</span>}
   | .tableName _ hl =>
     hl.toHtml urlLinks
-  | .tableDelim hl => {{<span class="table-delimiter">{{hl.toHtml  urlLinks}}</span>}}
+  | .tableDelim hl => html%{<span class="table-delimiter">{hl.toHtml  urlLinks}</span>}
   | .concat hls => .seq (hls.map (toHtml urlLinks))
   | .link url hl =>
     if urlLinks then
-      {{<a href={{url}}>{{hl.toHtml urlLinks}}</a>}}
+      html%{<a href={url}>{hl.toHtml urlLinks}</a>}
     else
       hl.toHtml urlLinks
   | .text s => s
   | .ws s =>
     let comment := s.find (· == '#')
     let commentStr := s.extract comment s.endPos
-    let commentHtml := if commentStr.isEmpty then .empty else {{<span class="comment">{{commentStr}}</span>}}
-    {{ {{s.extract s.startPos comment}} {{commentHtml}} }}
-  | .key none k => {{
+    let commentHtml := if commentStr.isEmpty then .empty else html%{<span class="comment">{commentStr}</span>}
+    html%{ {s.extract s.startPos comment} {commentHtml} }
+  | .key none k => html%{
     <span class="key">
-      {{k.toHtml urlLinks}}
+      {k.toHtml urlLinks}
     </span>
-  }}
-  | .key (some p) k =>
-    {{ <span class="key" data-toml-key={{p}}>
-        {{ k.toHtml urlLinks }}
+  }
+  | .key (some p) k => html%{
+      <span class="key" data-toml-key={p}>
+        { k.toHtml urlLinks }
       </span>
-    }}
+    }
 
 end Toml
 
@@ -359,7 +357,7 @@ public def Inline.toml (highlighted : Toml.Highlighted) : Inline where
 open Verso.Output Html in
 def htmlLink (state : TraverseState) (id : InternalId) (html : Html) : Html :=
   if let some dest := state.externalTags[id]? then
-    {{<a href={{dest.link}}>{{html}}</a>}}
+    html%{<a href={dest.link}>{html}</a>}
   else html
 
 open Verso.Output Html in
@@ -369,7 +367,7 @@ def htmlDest (state : TraverseState) (id : InternalId) : Option String :=
   else none
 
 open Lean.Parser in
-def tomlContent (str : StrLit) : DocElabM Toml.Highlighted := do
+def tomlContent [Literal k] (str : TSyntax k) : DocElabM Toml.Highlighted := do
   let scope : Command.Scope := {header := ""}
   let inputCtx := Parser.mkInputContext (← parserInputString str) (← getFileName)
   let pmctx : Parser.ParserModuleContext :=
@@ -432,18 +430,15 @@ open Lean.Parser in
 @[code_block]
 def toml : CodeBlockExpanderOf TomlParams | { link }, str => do
   let hl ← tomlContent str
-  ``(Block.other (Block.toml $(quote hl) $(quote link)) #[Block.code $(quote str.getString)])
+  ``(Block.other (Block.toml $(quote hl) $(quote link)) #[Block.code $(quote str.getVersoCodeBlock)])
 
 open Lean.Parser in
 @[role_expander toml]
 def tomlInline : RoleExpander | args, inlines => do
   ArgParse.done.run args
-  let #[arg] := inlines
-    | throwError "Expected exactly one argument"
-  let `(inline|code( $str:str )) := arg
-    | throwErrorAt arg "Expected code literal with TOML code"
+  let str ← Lean.Doc.onlyCode inlines
   let hl ← tomlContent str
-  pure #[← ``(Inline.other (Inline.toml $(quote hl)) #[Inline.code $(quote str.getString)])]
+  pure #[← ``(Inline.other (Inline.toml $(quote hl)) #[Inline.code $(quote str.getVersoCode)])]
 
 @[block_extension Block.toml]
 def Block.toml.descr : BlockDescr where
@@ -455,11 +450,11 @@ def Block.toml.descr : BlockDescr where
     open Verso.Output Html in do
       let .ok (hl, link) := FromJson.fromJson? (α := Toml.Highlighted × Bool) info
         | do reportError "Failed to deserialize highlighted TOML data"; pure .empty
-      return {{
+      return html%{
         <pre class="toml">
-          {{hl.toHtml link}}
+          {hl.toHtml link}
         </pre>
-      }}
+      }
 
 @[inline_extension Inline.toml]
 def Inline.toml.descr : InlineDescr where
@@ -471,8 +466,8 @@ def Inline.toml.descr : InlineDescr where
     open Verso.Output Html in do
       let .ok hl := FromJson.fromJson? (α := Toml.Highlighted) info
         | do reportError "Failed to deserialize highlighted TOML data"; pure .empty
-      return {{
+      return html%{
         <code class="toml">
-          {{hl.toHtml}}
+          {hl.toHtml}
         </code>
-      }}
+      }

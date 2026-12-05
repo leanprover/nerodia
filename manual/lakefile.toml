@@ -7,12 +7,12 @@ weak.skipExamples = true
 [[require]]
 name = "verso"
 git = "https://github.com/leanprover/verso"
-rev = "v4.35.0-patch1"
+rev = "v4.36.0"
 
 [[require]]
 name = "subverso"
 git = "https://github.com/leanprover/subverso"
-rev = "verso-v4.35.0"
+rev = "verso-v4.36.0"
 
 [[require]]
 name = "nerodia"
