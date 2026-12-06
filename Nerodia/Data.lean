@@ -19,6 +19,7 @@ public import Nerodia.Data.PyBuffer
 public import Nerodia.Data.PyBytes
 public import Nerodia.Data.PyFloat
 public import Nerodia.Data.PyInt
+public import Nerodia.Data.PyList
 public import Nerodia.Data.PyModule
 public import Nerodia.Data.PyNever
 public import Nerodia.Data.PyNone

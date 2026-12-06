@@ -196,6 +196,12 @@ open Lean Elab Command in
 /-- info: (xs: tuple, /) -> tuple -/
 #guard_msgs in #check_fn (xs : PyTuple) : PyIO PyTuple
 
+/-- info: list -/
+#guard_msgs in #check_attr PyIO PyList
+
+/-- info: (xs: list, /) -> list -/
+#guard_msgs in #check_fn (xs : PyList) : PyIO PyList
+
 /-! ### Lean Types -/
 
 /-- info: int | None -/

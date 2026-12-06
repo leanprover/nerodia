@@ -9,7 +9,7 @@ exports = [x for x in dir(testmodule) if not x.startswith('__')]
 expected = [
   "addBit", "alwaysRaise", "bnot", "countbytes", "encodeUTF8", "greet", "greet2",
   "greetUser", "greeting", "greeting_for", "my_add", "narrow", "optToNat",
-  "reverseTuple", "scale", "setUser", "tripleAdd"
+  "reverseList", "reverseTuple", "scale", "setUser", "tripleAdd"
 ]
 assert exports == expected, exports
 
@@ -27,6 +27,8 @@ assert testmodule.encodeUTF8('ab') == b'ab'
 
 assert testmodule.reverseTuple((1, 'a', None)) == (None, 'a', 1)
 assert testmodule.reverseTuple(()) == ()
+
+assert testmodule.reverseList([1, 'a', None]) == [None, 'a', 1]
 
 assert testmodule.tripleAdd(1, -1, 1) == 1
 

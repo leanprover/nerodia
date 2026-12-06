@@ -652,6 +652,11 @@ LEAN_EXPORT uint8_t nerodia_py_object_is_tuple_instance(b_lean_obj_arg self) {
   return PyTuple_Check(nerodia_to_object(self));
 }
 
+/* isListInstance : @& PyObject -> Bool */
+LEAN_EXPORT uint8_t nerodia_py_object_is_list_instance(b_lean_obj_arg self) {
+  return PyList_Check(nerodia_to_object(self));
+}
+
 /* isIntInstance : @& PyObject -> Bool */
 LEAN_EXPORT uint8_t nerodia_py_object_is_int_instance(b_lean_obj_arg self) {
   return PyLong_Check(nerodia_to_object(self));
@@ -854,6 +859,45 @@ LEAN_EXPORT size_t nerodia_py_tuple_usize(b_lean_obj_arg self) {
   // `self` must be a proper Python tuple object to avoid raising an error.
   assert(PyTuple_Check(tup));
   return PyTuple_Size(tup);
+}
+
+/** ### Lists */
+
+/* mkPyList : @& Array PyObject -> CPyIO PyList */
+LEAN_EXPORT size_t nerodia_mk_py_list(b_lean_obj_arg xs) {
+  size_t size = lean_array_size(xs);
+  PyObject* list = PyList_New((Py_ssize_t)size);
+  if (!list) { return (size_t)NULL; }
+  lean_object** cptr = lean_array_cptr(xs);
+  for (size_t i = 0; i < size; ++i) {
+    // `PyList_SetItem` steals the new reference and cannot fail on a fresh list.
+    PyList_SetItem(list, (Py_ssize_t)i, Py_NewRef(nerodia_to_object(cptr[i])));
+  }
+  return (size_t)list;
+}
+
+/* getArrayUnsafe : @& PyList -> BaseIO (Array PyObject) */
+LEAN_EXPORT lean_obj_res nerodia_py_list_get_array(b_lean_obj_arg self) {
+  // When Nerodia supports free-threading, ensure thread-safe list use.
+  PyObject* list = nerodia_to_object(self);
+  // `self` must be a proper Python list object to avoid raising an error.
+  assert(PyList_Check(list));
+  // The list must not be mutated between here and the end of the loop.
+  size_t size = (size_t)PyList_Size(list);
+  lean_object* arr = lean_alloc_array(size, size);
+  lean_object** cptr = lean_array_cptr(arr);
+  for (size_t i = 0; i < size; ++i) {
+    cptr[i] = nerodia_of_object(Py_NewRef(PyList_GetItem(list, (Py_ssize_t)i)), self);
+  }
+  return arr;
+}
+
+/* getUSizeUnsafe : @& PyList -> BaseIO USize */
+LEAN_EXPORT size_t nerodia_py_list_get_usize(b_lean_obj_arg self) {
+  PyObject* list = nerodia_to_object(self);
+  // `self` must be a proper Python list object to avoid raising an error.
+  assert(PyList_Check(list));
+  return (size_t)PyList_Size(list);
 }
 
 /** ### Integers */

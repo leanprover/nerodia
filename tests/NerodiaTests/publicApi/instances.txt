@@ -52,6 +52,7 @@ Nerodia.Typing.instNonemptyPyEofError
 Nerodia.Typing.instNonemptyPyException
 Nerodia.Typing.instNonemptyPyFloat
 Nerodia.Typing.instNonemptyPyInt
+Nerodia.Typing.instNonemptyPyList
 Nerodia.Typing.instNonemptyPyModuleType
 Nerodia.Typing.instNonemptyPyOptional
 Nerodia.Typing.instNonemptyPyOsError
@@ -82,6 +83,7 @@ Nerodia.instCoeDepTypingEofErrorTypeExpr
 Nerodia.instCoeDepTypingExceptionTypeExpr
 Nerodia.instCoeDepTypingFloatTypeExpr
 Nerodia.instCoeDepTypingIntTypeExpr
+Nerodia.instCoeDepTypingListTypeExpr
 Nerodia.instCoeDepTypingModuleTypeTypeExpr
 Nerodia.instCoeDepTypingNeverTypeExpr
 Nerodia.instCoeDepTypingObjectTypeExpr
@@ -106,6 +108,7 @@ Nerodia.instDecidablePyBytes
 Nerodia.instDecidablePyFalse
 Nerodia.instDecidablePyFloat
 Nerodia.instDecidablePyInt
+Nerodia.instDecidablePyList
 Nerodia.instDecidablePyModuleType
 Nerodia.instDecidablePyNever
 Nerodia.instDecidablePyNone
@@ -176,6 +179,7 @@ Nerodia.instToTypeExprException
 Nerodia.instToTypeExprFalse
 Nerodia.instToTypeExprFloat
 Nerodia.instToTypeExprInt
+Nerodia.instToTypeExprList
 Nerodia.instToTypeExprModuleType
 Nerodia.instToTypeExprNever
 Nerodia.instToTypeExprNone
@@ -200,6 +204,7 @@ Nerodia.instViewPyExceptionPyException
 Nerodia.instViewPyFalsePyFalse
 Nerodia.instViewPyFloatPyFloat
 Nerodia.instViewPyIntPyInt
+Nerodia.instViewPyListPyList
 Nerodia.instViewPyModuleTypePyModule
 Nerodia.instViewPyNeverPyNever
 Nerodia.instViewPyNonePyNone

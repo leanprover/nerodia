@@ -204,6 +204,10 @@ Nerodia.PyInt.toUInt32?
 Nerodia.PyInt.toUInt64?
 Nerodia.PyInt.toUInt8?
 Nerodia.PyInt.toUSize?
+Nerodia.PyList (type abbrev)
+Nerodia.PyList.getArray
+Nerodia.PyList.getSize
+Nerodia.PyList.getUSize
 Nerodia.PyMethFastCall (irreducible)
 Nerodia.PyMethFastCall.ofPyIO
 Nerodia.PyMethNoArgs (irreducible)
@@ -324,6 +328,7 @@ Nerodia.TypeExpr.exception (irreducible)
 Nerodia.TypeExpr.false (irreducible)
 Nerodia.TypeExpr.float (irreducible)
 Nerodia.TypeExpr.int (irreducible)
+Nerodia.TypeExpr.list (irreducible)
 Nerodia.TypeExpr.moduleType (irreducible)
 Nerodia.TypeExpr.never (irreducible)
 Nerodia.TypeExpr.none (irreducible)
@@ -373,6 +378,7 @@ Nerodia.Typing.inter
 Nerodia.Typing.inter_iff_and
 Nerodia.Typing.inter_never
 Nerodia.Typing.inter_object
+Nerodia.Typing.list
 Nerodia.Typing.moduleType
 Nerodia.Typing.never
 Nerodia.Typing.never_inter
@@ -418,6 +424,7 @@ Nerodia.getPyNone
 Nerodia.getPyTrue
 Nerodia.import
 Nerodia.int (alias)
+Nerodia.list (alias)
 Nerodia.mkPyBool
 Nerodia.mkPyBytes
 Nerodia.mkPyFin
@@ -429,6 +436,7 @@ Nerodia.mkPyInt16
 Nerodia.mkPyInt32
 Nerodia.mkPyInt64
 Nerodia.mkPyInt8
+Nerodia.mkPyList
 Nerodia.mkPyNat
 Nerodia.mkPyStr
 Nerodia.mkPyTuple

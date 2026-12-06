@@ -55,6 +55,27 @@ info: ('a', 2)
     IO.println (← x.repr)
   IO.println (← (← mkPyTuple #[]).repr)
 
+/--
+info: ['a', 2]
+2
+2
+2
+'a'
+2
+[]
+-/
+#guard_msgs in
+#eval PyIO.toIO do
+  let list ← mkPyList #[← mkPyStr "a", ← mkPyInt 2]
+  IO.println (← list.repr)
+  IO.println (← list.getSize)
+  IO.println (← list.getUSize)
+  let xs ← list.getArray
+  IO.println xs.size
+  for x in xs do
+    IO.println (← x.repr)
+  IO.println (← (← mkPyList #[]).repr)
+
 /-- info: [237, 160, 128] -/
 #guard_msgs in
 #eval PyIO.toIO do

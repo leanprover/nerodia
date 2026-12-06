@@ -18,6 +18,7 @@ public inductive Py.Kind
 | str
 | bytes
 | tuple
+| list
 | int
 | float
 | module

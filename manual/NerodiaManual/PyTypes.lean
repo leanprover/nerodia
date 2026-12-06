@@ -10,6 +10,7 @@ import NerodiaManual.PyTypes.PyBytes
 import NerodiaManual.PyTypes.PyBool
 import NerodiaManual.PyTypes.PyFloat
 import NerodiaManual.PyTypes.PyInt
+import NerodiaManual.PyTypes.PyList
 import NerodiaManual.PyTypes.PyModule
 import NerodiaManual.PyTypes.PyNone
 import NerodiaManual.PyTypes.PyObject
@@ -33,6 +34,7 @@ Nerodia exposes the basic types of Python as Lean types with a `Py` prefix.
 {include 0 NerodiaManual.PyTypes.PyBytes}
 {include 0 NerodiaManual.PyTypes.PyFloat}
 {include 0 NerodiaManual.PyTypes.PyInt}
+{include 0 NerodiaManual.PyTypes.PyList}
 {include 0 NerodiaManual.PyTypes.PyModule}
 {include 0 NerodiaManual.PyTypes.PyNone}
 {include 0 NerodiaManual.PyTypes.PyObject}

@@ -33,6 +33,10 @@ def encodeUTF8 (s : String) : ByteArray :=
   s.toByteArray
 
 @[py_module_fn]
+def reverseList (xs : PyList) : PyIO PyList := do
+  mkPyList (← xs.getArray).reverse
+
+@[py_module_fn]
 def reverseTuple (xs : PyTuple) : PyIO PyTuple :=
   mkPyTuple xs.toArray.reverse
 

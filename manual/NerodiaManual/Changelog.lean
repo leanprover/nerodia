@@ -50,7 +50,7 @@ tag := "lean-v4.36"
 shortTitle := "lean-v4.36"
 %%%
 
-- Basic `PyTuple` API.
+- Basic `PyTuple` and `PyList` APIs.
 
 - All {lean}`Py` values are now equipped with the dot notation methods of `PyObject`.
 

@@ -1,0 +1,61 @@
+/-
+Copyright (c) 2026 Lean FRO. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Mac Malone
+-/
+module
+public import Nerodia.Data.PyList.Type
+public import Nerodia.Control.CPyIO
+
+namespace Nerodia
+
+open Classical in
+/-- Returns whether {lean}`self` is an instance of {lit}`list`. -/
+@[extern "nerodia_py_object_is_list_instance"]
+def PyObject.isListInstance (self : @& PyObject) : Bool :=
+  self ⦂ list
+
+open PyObject in
+public instance : DecidablePy list := private_decl%
+  (Internal.decPy isListInstance (by simp [isListInstance]))
+
+/-- Creates a Python {lit}`list` object from a Lean {name}`Array` of Python objects. -/
+@[extern "nerodia_mk_py_list"]
+public opaque mkPyList (xs : @& Array PyObject) : CPyIO PyList
+
+namespace PyList
+
+/--
+Returns the current list items of {lean}`self` as a Lean {lean}`Array`.
+
+**Safety:** Users must ensure a Python context exists.
+-/
+@[extern "nerodia_py_list_get_array"]
+opaque getArrayUnsafe (self : @& PyList) : BaseIO (Array PyObject)
+
+/-- Returns the current list items of {lean}`self` as a Lean {lean}`Array`. -/
+@[inline]
+public def getArray (self : PyList) : PyBaseIO (Array PyObject) := do
+  let xs ← self.getArrayUnsafe
+  Runtime.hold (← Internal.getPyThreadCtxUnsafe)
+  return xs
+
+/--
+Returns the current number of list items in {lean}`self` as a Lean {name}`USize`.
+
+**Safety:** Users must ensure a Python context exists.
+-/
+@[extern "nerodia_py_list_get_usize"]
+opaque getUSizeUnsafe (self : @& PyList) : BaseIO USize
+
+/-- Returns the current number of list items in {lean}`self` as a Lean {name}`USize`. -/
+@[inline]
+public def getUSize (self : PyList) : PyBaseIO USize := do
+  let n ← self.getUSizeUnsafe
+  Runtime.hold (← Internal.getPyThreadCtxUnsafe)
+  return n
+
+/-- Returns the current number of list items in {lean}`self` as a Lean {name}`Nat`. -/
+@[inline]
+public def getSize (self : PyList) : PyBaseIO Nat :=
+  return (← self.getUSize).toNat
