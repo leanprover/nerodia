@@ -26,14 +26,18 @@ public opaque mkPyList (xs : @& Array PyObject) : CPyIO PyList
 namespace PyList
 
 /--
-Returns the current list items of {lean}`self` as a Lean {lean}`Array`.
+Returns the current items in the list data of {lean}`self` as a Lean {lean}`Array`.
 
 **Safety:** Users must ensure a Python context exists.
 -/
 @[extern "nerodia_py_list_get_array"]
 opaque getArrayUnsafe (self : @& PyList) : BaseIO (Array PyObject)
 
-/-- Returns the current list items of {lean}`self` as a Lean {lean}`Array`. -/
+/--
+Returns the current items in the list data of {lean}`self` as a Lean {lean}`Array`.
+
+This directly reads the internal storage of the {lit}`list`.
+-/
 @[inline]
 public def getArray (self : PyList) : PyBaseIO (Array PyObject) := do
   let xs ← self.getArrayUnsafe
@@ -41,21 +45,29 @@ public def getArray (self : PyList) : PyBaseIO (Array PyObject) := do
   return xs
 
 /--
-Returns the current number of list items in {lean}`self` as a Lean {name}`USize`.
+Returns the length of the list data of {lean}`self` as a Lean {name}`USize`.
 
 **Safety:** Users must ensure a Python context exists.
 -/
 @[extern "nerodia_py_list_get_usize"]
 opaque getUSizeUnsafe (self : @& PyList) : BaseIO USize
 
-/-- Returns the current number of list items in {lean}`self` as a Lean {name}`USize`. -/
+/--
+Returns the length of the list data of {lean}`self` as a Lean {name}`USize`.
+
+This is equivalent to the Python expression {lit}`list.__len__(self)`.
+-/
 @[inline]
 public def getUSize (self : PyList) : PyBaseIO USize := do
   let n ← self.getUSizeUnsafe
   Runtime.hold (← Internal.getPyThreadCtxUnsafe)
   return n
 
-/-- Returns the current number of list items in {lean}`self` as a Lean {name}`Nat`. -/
+/--
+Returns the length of the list data of {lean}`self` as a Lean {name}`Nat`.
+
+This is equivalent to the Python expression {lit}`list.__len__(self)`.
+-/
 @[inline]
 public def getSize (self : PyList) : PyBaseIO Nat :=
   return (← self.getUSize).toNat

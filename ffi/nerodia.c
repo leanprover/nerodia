@@ -886,7 +886,7 @@ LEAN_EXPORT size_t nerodia_py_tuple_usize(b_lean_obj_arg self) {
   PyObject* tup = nerodia_to_object(self);
   // `self` must be a proper Python tuple object to avoid raising an error.
   assert(PyTuple_Check(tup));
-  return PyTuple_Size(tup);
+  return (size_t)PyTuple_Size(tup);
 }
 
 /** ### Lists */

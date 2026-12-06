@@ -86,6 +86,7 @@ false
 ['b']
 list index out of range
 object of type 'int' has no len()
+argument of type 'int' is not a container or iterable
 -/
 #guard_msgs in
 #eval PyIO.toIO do
@@ -108,6 +109,10 @@ object of type 'int' has no len()
     IO.println (← e.str)
   try
     discard <| i.len
+  catch e =>
+    IO.println (← e.str)
+  try
+    discard <| i.contains a
   catch e =>
     IO.println (← e.str)
 

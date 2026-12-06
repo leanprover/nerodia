@@ -145,6 +145,18 @@ except TypeError as e:
   assert str(e) == "testmodule.countbytes() argument 1 must be Buffer, got int"
 
 try:
+  testmodule.reverseTuple([1]) # type: ignore[ty:invalid-argument-type]
+  raise AssertionError('expected TypeError')
+except TypeError as e:
+  assert str(e) == "testmodule.reverseTuple() argument 1 must be tuple, got list"
+
+try:
+  testmodule.reverseList((1,)) # type: ignore[ty:invalid-argument-type]
+  raise AssertionError('expected TypeError')
+except TypeError as e:
+  assert str(e) == "testmodule.reverseList() argument 1 must be list, got tuple"
+
+try:
   testmodule.greet("a") # type: ignore[ty:too-many-positional-arguments]
   raise AssertionError('expected TypeError')
 except TypeError as e:

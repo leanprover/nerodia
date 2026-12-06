@@ -25,12 +25,20 @@ public opaque mkPyTuple (xs : @& Array PyObject) : CPyIO PyTuple
 
 namespace PyTuple
 
-/-- Returns the elements of {lean}`self` as a Lean {lean}`Array`. -/
+/--
+Returns the elements of {lean}`self` as a Lean {lean}`Array`.
+
+This directly reads the internal storage of the {lit}`tuple`.
+-/
 -- This function is pure because the tuple data of instances of `tuple` is immutable.
 @[extern "nerodia_py_tuple_to_array"]
 public opaque toArray (self : @& PyTuple) : Array PyObject
 
-/-- Returns the number of elements in {lean}`self` as a Lean {name}`USize`. -/
+/--
+Returns the length of the tuple data of {lean}`self` as a Lean {name}`USize`.
+
+This is equivalent to the Python expression {lit}`tuple.__len__(self)`.
+-/
 -- This function is pure because the tuple data of instances of `tuple` is immutable.
 @[extern "nerodia_py_tuple_usize"]
 public def usize (self : @& PyTuple) : USize :=
@@ -42,7 +50,11 @@ public theorem usize_eq : usize xs = xs.toArray.usize := by rfl
 @[inline] public def sizeImpl (self : @& PyTuple) : Nat :=
   self.usize.toNat
 
-/-- Returns the number of elements in {lean}`self` as a Lean {name}`Nat`. -/
+/--
+Returns the length of the tuple data of {lean}`self` as a Lean {name}`Nat`.
+
+This is equivalent to the Python expression {lit}`tuple.__len__(self)`.
+-/
 @[implemented_by sizeImpl]
 public def size (self : @& PyTuple) : Nat :=
   self.toArray.size
