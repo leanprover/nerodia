@@ -117,6 +117,85 @@ This is equivalent to the Python expression {lit}`setattr(self, name, val)`.
 public opaque setAttrByString
   (self : @& PyObject) (name : @& String) (val : @& PyObject) : CPyUnitIO
 
+/-! ## Containers -/
+
+/--
+Returns the length of {lean}`self`, or a negative value if an exception was raised.
+
+**Safety:** Users must ensure a Python context exists and handle a raised exception.
+-/
+@[extern "nerodia_py_object_len"]
+opaque lenUnsafe (self : @& PyObject) : BaseIO ISize
+
+open Internal in
+/--
+Returns the length of {lean}`self` as a Lean {name}`USize`.
+
+This is equivalent to the Python expression {lit}`len(self)`.
+-/
+@[inline, view_method]
+public def ulen (self : PyObject) : PyIO USize := do
+  let n ← self.lenUnsafe
+  Runtime.hold (← getPyThreadCtxUnsafe)
+  if n < 0 then .failureUnsafe else return n.toUSize
+
+/--
+Returns the length of {lean}`self` as a Lean {name}`Nat`.
+
+This is equivalent to the Python expression {lit}`len(self)`.
+-/
+@[inline, view_method]
+public def len (self : PyObject) : PyIO Nat :=
+  return (← self.ulen).toNat
+
+/--
+Returns {lean}`1` if {lean}`self` contains {lean}`item`, {lean}`0` if it does not,
+or a negative value if an exception was raised.
+
+**Safety:** Users must ensure a Python context exists and handle a raised exception.
+-/
+@[extern "nerodia_py_object_contains"]
+opaque containsUnsafe (self : @& PyObject) (item : @& PyObject) : BaseIO Int32
+
+open Internal in
+/--
+Returns whether {lean}`self` contains {lean}`item`.
+
+This is equivalent to the Python expression {lit}`item in self`.
+-/
+@[inline, view_method]
+public def contains (self : PyObject) (item : PyObject) : PyIO Bool := do
+  let r ← self.containsUnsafe item
+  Runtime.hold (← getPyThreadCtxUnsafe)
+  if r < 0 then .failureUnsafe else return r != 0
+
+/--
+Returns the item of {lean}`self` at {lean}`key`.
+
+This is equivalent to the Python expression {lit}`self[key]`.
+-/
+@[extern "nerodia_py_object_get_item", view_method]
+public opaque getItem
+  (self : @& PyObject) (key : @& PyObject) : CPyIO PyObject
+
+/--
+Sets the item of {lean}`self` at {lean}`key` to {lean}`val`.
+
+This is equivalent to the Python statement {lit}`self[key] = val`.
+-/
+@[extern "nerodia_py_object_set_item", view_method]
+public opaque setItem
+  (self : @& PyObject) (key : @& PyObject) (val : @& PyObject) : CPyUnitIO
+
+/--
+Deletes the item of {lean}`self` at {lean}`key`.
+
+This is equivalent to the Python statement {lit}`del self[key]`.
+-/
+@[extern "nerodia_py_object_del_item", view_method]
+public opaque delItem
+  (self : @& PyObject) (key : @& PyObject) : CPyUnitIO
+
 /-! ## Function Calls -/
 
 /--

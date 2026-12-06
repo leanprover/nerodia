@@ -243,18 +243,24 @@ Nerodia.PyObject.attachType
 Nerodia.PyObject.bytes
 Nerodia.PyObject.call0
 Nerodia.PyObject.call1
+Nerodia.PyObject.contains
+Nerodia.PyObject.delItem
 Nerodia.PyObject.float
 Nerodia.PyObject.getAttr
 Nerodia.PyObject.getAttrByString
+Nerodia.PyObject.getItem
 Nerodia.PyObject.getPyBuffer?
 Nerodia.PyObject.getType
 Nerodia.PyObject.index
 Nerodia.PyObject.int
+Nerodia.PyObject.len
 Nerodia.PyObject.repr
 Nerodia.PyObject.setAttr
 Nerodia.PyObject.setAttrByString
+Nerodia.PyObject.setItem
 Nerodia.PyObject.str
 Nerodia.PyObject.toPyObject_attachType
+Nerodia.PyObject.ulen
 Nerodia.PyObjectView (type abbrev)
 Nerodia.PyObjectView.bytes
 Nerodia.PyObjectView.bytes_spec
@@ -262,12 +268,18 @@ Nerodia.PyObjectView.call0
 Nerodia.PyObjectView.call0_spec
 Nerodia.PyObjectView.call1
 Nerodia.PyObjectView.call1_spec
+Nerodia.PyObjectView.contains
+Nerodia.PyObjectView.contains_spec
+Nerodia.PyObjectView.delItem
+Nerodia.PyObjectView.delItem_spec
 Nerodia.PyObjectView.float
 Nerodia.PyObjectView.float_spec
 Nerodia.PyObjectView.getAttr
 Nerodia.PyObjectView.getAttrByString
 Nerodia.PyObjectView.getAttrByString_spec
 Nerodia.PyObjectView.getAttr_spec
+Nerodia.PyObjectView.getItem
+Nerodia.PyObjectView.getItem_spec
 Nerodia.PyObjectView.getPyBuffer?
 Nerodia.PyObjectView.getPyBuffer?_spec
 Nerodia.PyObjectView.getType
@@ -276,16 +288,22 @@ Nerodia.PyObjectView.index
 Nerodia.PyObjectView.index_spec
 Nerodia.PyObjectView.int
 Nerodia.PyObjectView.int_spec
+Nerodia.PyObjectView.len
+Nerodia.PyObjectView.len_spec
 Nerodia.PyObjectView.repr
 Nerodia.PyObjectView.repr_spec
 Nerodia.PyObjectView.setAttr
 Nerodia.PyObjectView.setAttrByString
 Nerodia.PyObjectView.setAttrByString_spec
 Nerodia.PyObjectView.setAttr_spec
+Nerodia.PyObjectView.setItem
+Nerodia.PyObjectView.setItem_spec
 Nerodia.PyObjectView.str
 Nerodia.PyObjectView.str_spec
 Nerodia.PyObjectView.toPyObject
 Nerodia.PyObjectView.toPyObject_eq_toPy
+Nerodia.PyObjectView.ulen
+Nerodia.PyObjectView.ulen_spec
 Nerodia.PyRuntimeError (type abbrev)
 Nerodia.PyStr (type abbrev)
 Nerodia.PyStr.encode

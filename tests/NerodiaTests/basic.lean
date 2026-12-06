@@ -76,6 +76,41 @@ info: ['a', 2]
     IO.println (← x.repr)
   IO.println (← (← mkPyList #[]).repr)
 
+/--
+info: 2
+2
+true
+false
+'a'
+['b', 2]
+['b']
+list index out of range
+object of type 'int' has no len()
+-/
+#guard_msgs in
+#eval PyIO.toIO do
+  let a ← mkPyStr "a"
+  let b ← mkPyStr "b"
+  let list ← mkPyList #[a, ← mkPyInt 2]
+  IO.println (← list.len)
+  IO.println (← list.ulen)
+  IO.println (← list.contains a)
+  IO.println (← list.contains b)
+  let i ← mkPyInt 0
+  IO.println (← (← list.getItem i).repr)
+  list.setItem i b
+  IO.println (← list.repr)
+  list.delItem (← mkPyInt 1)
+  IO.println (← list.repr)
+  try
+    discard <| list.getItem (← mkPyInt 1)
+  catch e =>
+    IO.println (← e.str)
+  try
+    discard <| i.len
+  catch e =>
+    IO.println (← e.str)
+
 /-- info: [237, 160, 128] -/
 #guard_msgs in
 #eval PyIO.toIO do

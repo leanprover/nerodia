@@ -52,6 +52,9 @@ shortTitle := "lean-v4.36"
 
 - Basic `PyTuple` and `PyList` APIs.
 
+- Basic container API for `PyObject`: `len`, `ulen`, `contains`,
+`getItem`, `setItem`, and `delItem`.
+
 - All {lean}`Py` values are now equipped with the dot notation methods of `PyObject`.
 
 - Deprecated the internal `Constant`. Canonical type constants (e.g., `str`,

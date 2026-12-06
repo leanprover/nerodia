@@ -39,6 +39,15 @@ tag := "PyObject"
 {docstring Nerodia.PyObject.setAttr}
 {docstring Nerodia.PyObject.setAttrByString}
 
+# Containers
+
+{docstring Nerodia.PyObject.len}
+{docstring Nerodia.PyObject.ulen}
+{docstring Nerodia.PyObject.contains}
+{docstring Nerodia.PyObject.getItem}
+{docstring Nerodia.PyObject.setItem}
+{docstring Nerodia.PyObject.delItem}
+
 # Function Calls
 
 {docstring Nerodia.PyObject.call0}

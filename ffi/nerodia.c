@@ -609,6 +609,34 @@ LEAN_EXPORT uint32_t nerodia_py_object_set_attr_by_string
     lean_string_cstr(name), nerodia_to_object(val));
 }
 
+/* lenUnsafe : @& PyObject -> BaseIO ISize */
+LEAN_EXPORT size_t nerodia_py_object_len(b_lean_obj_arg self) {
+  return (size_t)PyObject_Size(nerodia_to_object(self));
+}
+
+/* containsUnsafe : @& PyObject -> @& PyObject -> BaseIO Int32 */
+LEAN_EXPORT uint32_t nerodia_py_object_contains(b_lean_obj_arg self, b_lean_obj_arg item) {
+  return (uint32_t)PySequence_Contains(nerodia_to_object(self), nerodia_to_object(item));
+}
+
+/* getItem : @& PyObject -> @& PyObject -> CPyIO PyObject */
+LEAN_EXPORT size_t nerodia_py_object_get_item(b_lean_obj_arg self, b_lean_obj_arg key) {
+  return (size_t)PyObject_GetItem(nerodia_to_object(self), nerodia_to_object(key));
+}
+
+/* setItem : @& PyObject -> @& PyObject -> @& PyObject -> CPyUnitIO */
+LEAN_EXPORT uint32_t nerodia_py_object_set_item
+  (b_lean_obj_arg self, b_lean_obj_arg key, b_lean_obj_arg val)
+{
+  return (uint32_t)PyObject_SetItem(nerodia_to_object(self),
+    nerodia_to_object(key), nerodia_to_object(val));
+}
+
+/* delItem : @& PyObject -> @& PyObject -> CPyUnitIO */
+LEAN_EXPORT uint32_t nerodia_py_object_del_item(b_lean_obj_arg self, b_lean_obj_arg key) {
+  return (uint32_t)PyObject_DelItem(nerodia_to_object(self), nerodia_to_object(key));
+}
+
 /* call0 : @& PyObject -> CPyIO PyObject */
 LEAN_EXPORT size_t nerodia_py_object_call0(b_lean_obj_arg self) {
   return (size_t)PyObject_CallNoArgs(nerodia_to_object(self));
