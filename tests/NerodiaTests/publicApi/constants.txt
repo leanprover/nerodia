@@ -293,6 +293,13 @@ Nerodia.PyThreadCtxT.run
 Nerodia.PyThreadCtxT.run'
 Nerodia.PyThreadCtxT.toM
 Nerodia.PyTrue (type abbrev)
+Nerodia.PyTuple (type abbrev)
+Nerodia.PyTuple.size
+Nerodia.PyTuple.sizeImpl
+Nerodia.PyTuple.size_eq
+Nerodia.PyTuple.toArray
+Nerodia.PyTuple.usize
+Nerodia.PyTuple.usize_eq
 Nerodia.PyType (type abbrev)
 Nerodia.PyType.getQualName
 Nerodia.PyTypeError (type abbrev)
@@ -329,6 +336,7 @@ Nerodia.TypeExpr.str (irreducible)
 Nerodia.TypeExpr.systemError (irreducible)
 Nerodia.TypeExpr.toString (proj)
 Nerodia.TypeExpr.true (irreducible)
+Nerodia.TypeExpr.tuple (irreducible)
 Nerodia.TypeExpr.type (irreducible)
 Nerodia.TypeExpr.typeError (irreducible)
 Nerodia.TypeExpr.union
@@ -384,6 +392,7 @@ Nerodia.Typing.subset_iff_forall
 Nerodia.Typing.systemError
 Nerodia.Typing.toTypeExpr (alias)
 Nerodia.Typing.true
+Nerodia.Typing.tuple
 Nerodia.Typing.type
 Nerodia.Typing.typeError
 Nerodia.Typing.union
@@ -422,6 +431,7 @@ Nerodia.mkPyInt64
 Nerodia.mkPyInt8
 Nerodia.mkPyNat
 Nerodia.mkPyStr
+Nerodia.mkPyTuple
 Nerodia.mkPyUInt16
 Nerodia.mkPyUInt32
 Nerodia.mkPyUInt64
@@ -445,6 +455,7 @@ Nerodia.systemError (alias)
 Nerodia.toPy (alias)
 Nerodia.toPy_eq_promote
 Nerodia.toPy_eq_self
+Nerodia.tuple (alias)
 Nerodia.type (alias)
 Nerodia.typeError (alias)
 Nerodia.valueError (alias)

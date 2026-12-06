@@ -190,6 +190,12 @@ open Lean Elab Command in
 /-- info: (bs: ModuleType, /) -> ModuleType -/
 #guard_msgs in #check_fn (bs : PyModule) : PyIO PyModule
 
+/-- info: tuple -/
+#guard_msgs in #check_attr PyIO PyTuple
+
+/-- info: (xs: tuple, /) -> tuple -/
+#guard_msgs in #check_fn (xs : PyTuple) : PyIO PyTuple
+
 /-! ### Lean Types -/
 
 /-- info: int | None -/

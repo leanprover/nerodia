@@ -647,6 +647,11 @@ LEAN_EXPORT uint8_t nerodia_py_object_is_bytes_instance(b_lean_obj_arg self) {
   return PyBytes_Check(nerodia_to_object(self));
 }
 
+/* isTupleInstance : @& PyObject -> Bool */
+LEAN_EXPORT uint8_t nerodia_py_object_is_tuple_instance(b_lean_obj_arg self) {
+  return PyTuple_Check(nerodia_to_object(self));
+}
+
 /* isIntInstance : @& PyObject -> Bool */
 LEAN_EXPORT uint8_t nerodia_py_object_is_int_instance(b_lean_obj_arg self) {
   return PyLong_Check(nerodia_to_object(self));
@@ -808,6 +813,47 @@ LEAN_EXPORT lean_obj_res nerodia_py_buffer_get_byte_array(b_lean_obj_arg buf) {
   lean_object* opt = lean_alloc_ctor(1, 1, 0);
   lean_ctor_set(opt, 0, ba); // Option.some
   return opt;
+}
+
+/** ### Tuples */
+
+/* mkPyTuple : @& Array PyObject -> CPyIO PyTuple */
+LEAN_EXPORT size_t nerodia_mk_py_tuple(b_lean_obj_arg xs) {
+  size_t size = lean_array_size(xs);
+  PyObject* tup = PyTuple_New((Py_ssize_t)size);
+  if (!tup) { return (size_t)NULL; }
+  lean_object** cptr = lean_array_cptr(xs);
+  for (size_t i = 0; i < size; ++i) {
+    // `PyTuple_SetItem` steals the new reference and cannot fail on a fresh tuple.
+    PyTuple_SetItem(tup, (Py_ssize_t)i, Py_NewRef(nerodia_to_object(cptr[i])));
+  }
+  return (size_t)tup;
+}
+
+/* toArray : @& PyTuple -> Array PyObject */
+LEAN_EXPORT lean_obj_res nerodia_py_tuple_to_array(b_lean_obj_arg self) {
+  PyObject* tup = nerodia_to_object(self);
+  // `self` must be a proper Python tuple object to avoid raising an error.
+  assert(PyTuple_Check(tup));
+  size_t size = (size_t)PyTuple_Size(tup);
+  lean_object* arr = lean_alloc_array(size, size);
+  lean_object** cptr = lean_array_cptr(arr);
+  // RC increments require the GIL (on non-free-threaded builds)
+  py_gil_ensure();
+  for (size_t i = 0; i < size; ++i) {
+    cptr[i] = nerodia_of_object(Py_NewRef(PyTuple_GetItem(tup, (Py_ssize_t)i)), self);
+  }
+  py_gil_release();
+  return arr;
+}
+
+/* usize : @& PyTuple -> USize */
+LEAN_EXPORT size_t nerodia_py_tuple_usize(b_lean_obj_arg self) {
+  // Note: Context not needed as operations are immutable pointer accesses.
+  PyObject* tup = nerodia_to_object(self);
+  // `self` must be a proper Python tuple object to avoid raising an error.
+  assert(PyTuple_Check(tup));
+  return PyTuple_Size(tup);
 }
 
 /** ### Integers */

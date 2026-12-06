@@ -33,6 +33,10 @@ def encodeUTF8 (s : String) : ByteArray :=
   s.toByteArray
 
 @[py_module_fn]
+def reverseTuple (xs : PyTuple) : PyIO PyTuple :=
+  mkPyTuple xs.toArray.reverse
+
+@[py_module_fn]
 def tripleAdd (u8 : UInt8) (i32 : Int32) (usize : USize) : Int64 :=
   u8.toInt8.toInt64 + i32.toInt64 + usize.toUInt64.toInt64
 

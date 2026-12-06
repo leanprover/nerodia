@@ -35,6 +35,26 @@ wow
   let str ← bytes.decodeUTF8
   IO.println str
 
+/--
+info: ('a', 2)
+2
+2
+2
+'a'
+2
+()
+-/
+#guard_msgs in
+#eval PyIO.toIO do
+  let tup ← mkPyTuple #[← mkPyStr "a", ← mkPyInt 2]
+  IO.println (← tup.repr)
+  IO.println tup.size
+  IO.println tup.usize
+  IO.println tup.toArray.size
+  for x in tup.toArray do
+    IO.println (← x.repr)
+  IO.println (← (← mkPyTuple #[]).repr)
+
 /-- info: [237, 160, 128] -/
 #guard_msgs in
 #eval PyIO.toIO do
