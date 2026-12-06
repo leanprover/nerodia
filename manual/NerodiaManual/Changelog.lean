@@ -7,7 +7,8 @@ Author: Mac Malone
 import VersoManual
 import Nerodia
 
-open Nerodia PyObject Internal
+open Nerodia Internal
+open PyObject hiding str
 open Verso.Genre Manual InlineLean
 
 set_option linter.deprecated false
@@ -44,21 +45,21 @@ toolchain they support. Nerodia aims to be generally forward-compatible in
 its API, and an old version of Nerodia is often compatible with multiple newer
 toolchains.
 
-# Nerodia for Lean 4.36 (in development)
+# Nerodia for Lean 4.36
 %%%
 tag := "lean-v4.36"
 shortTitle := "lean-v4.36"
 %%%
 
-- Basic `PyTuple` and `PyList` APIs.
+- Basic {lean}`PyTuple` and {lean}`PyList` APIs.
 
-- Basic container API for `PyObject`: `len`, `ulen`, `contains`,
-`getItem`, `setItem`, and `delItem`.
+- Basic container API for {lean}`PyObject`: {lean}`len`, {lean}`ulen`, {lean}`contains`,
+{lean}`getItem`, {lean}`setItem`, and {lean}`delItem`.
 
-- All {lean}`Py` values are now equipped with the dot notation methods of `PyObject`.
+- All {lean}`Py` values are now equipped with the dot notation methods of {lean}`PyObject`.
 
-- Deprecated the internal `Constant`. Canonical type constants (e.g., `str`,
-`object`) are now the exported {lean}`Typing` definitions.
+- Deprecated the internal `Constant`. Canonical type constants (e.g., {lean}`str`,
+{lean}`object`) are now the exported {lean}`Typing` definitions.
 
 - Deprecated and renamed `PyObject.HasType` to {lean}`PyObject.HasTyping`.
 
