@@ -6,7 +6,7 @@ Author: Mac Malone
 module
 public import VersoManual
 import all Nerodia.Control.PyIO.Basic
-import all Nerodia.Data.PyBaseException.SPrint
+import all Nerodia.Control.PyIO.ToIO
 import all Nerodia.Control.CPyIO.Basic
 
 open Nerodia
