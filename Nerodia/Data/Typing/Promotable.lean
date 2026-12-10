@@ -77,9 +77,6 @@ public theorem PyObject.HasTyping.promote
   [Promotable T U] (h : self ⦂ U) : self ⦂ T
 := Typing.Subset.of_promotable.hasTyping_of_hasTyping h
 
-@[deprecated PyObject.HasTyping.promote (since := "2026-12-04")]
-public abbrev PyObject.HasType.promote := @PyObject.HasTyping.promote
-
 /--
 **Type promotion.**
 Casts a Python object from {lean}`U` to its supertype {lean}`T`.

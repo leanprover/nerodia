@@ -58,7 +58,6 @@ Nerodia.CodecErrors.surrogateEscape
 Nerodia.CodecErrors.surrogatePass
 Nerodia.CodecErrors.toString (proj)
 Nerodia.CodecErrors.xmlCharRefReplace
-Nerodia.Constant (deprecated)
 Nerodia.DecidablePy (type abbrev)
 Nerodia.IO.toPyIO
 Nerodia.IsPy
@@ -112,7 +111,6 @@ Nerodia.Py.ofPyObject
 Nerodia.Py.promote
 Nerodia.Py.toPyObject
 Nerodia.Py.toPyObject_eq_self
-Nerodia.Py.toPyObject_hasType (deprecated)
 Nerodia.Py.toPyObject_hasTyping
 Nerodia.Py.toPyObject_ofPyObject
 Nerodia.Py.toPyObject_promote
@@ -223,14 +221,6 @@ Nerodia.PyNever.elim (irreducible)
 Nerodia.PyNone (type abbrev)
 Nerodia.PyOSError (type abbrev)
 Nerodia.PyObject (type abbrev)
-Nerodia.PyObject.HasType (deprecated)
-Nerodia.PyObject.HasType.left (deprecated)
-Nerodia.PyObject.HasType.not_never (deprecated)
-Nerodia.PyObject.HasType.object (deprecated)
-Nerodia.PyObject.HasType.promote (deprecated)
-Nerodia.PyObject.HasType.right (deprecated)
-Nerodia.PyObject.HasType.union_left (deprecated)
-Nerodia.PyObject.HasType.union_right (deprecated)
 Nerodia.PyObject.HasTyping
 Nerodia.PyObject.HasTyping.left
 Nerodia.PyObject.HasTyping.not_never
@@ -366,7 +356,6 @@ Nerodia.TypeExpr.union
 Nerodia.TypeExpr.valueError (irreducible)
 Nerodia.Typing (irreducible)
 Nerodia.Typing.Subset
-Nerodia.Typing.Subset.hasType_of_hasType (deprecated)
 Nerodia.Typing.Subset.hasTyping_of_hasTyping
 Nerodia.Typing.Subset.inter_left
 Nerodia.Typing.Subset.inter_right

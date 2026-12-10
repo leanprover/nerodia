@@ -51,7 +51,7 @@ tag := "lean-v4.37"
 shortTitle := "lean-v4.37"
 %%%
 
-- (stub)
+- Removed API deprecated in Nerodia for Lean 4.36.
 
 # Nerodia for Lean 4.36
 %%%

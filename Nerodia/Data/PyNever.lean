@@ -32,9 +32,6 @@ public instance : ToTypeExpr never := ⟨never⟩
 @[simp, grind .] public theorem PyObject.HasTyping.not_never : ¬ o ⦂ never := by
   simp [Typing.never]
 
-@[deprecated PyObject.HasTyping.not_never (since := "2026-12-04")]
-public abbrev PyObject.HasType.not_never := @PyObject.HasTyping.not_never
-
 public instance : DecidablePy never := private_decl%
   fun _ => isFalse PyObject.HasTyping.not_never
 

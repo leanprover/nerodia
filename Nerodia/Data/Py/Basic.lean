@@ -156,10 +156,6 @@ Written as {lean}`self ⦂ T`.
 -/
 add_decl_doc PyObject.HasTyping
 
-@[deprecated PyObject.HasTyping (since := "2026-12-04")]
-public abbrev PyObject.HasType (T : Typing) (self : PyObject) : Prop :=
-  self.HasTyping T
-
 open Internal in
 public def Typing.ofFn (p : PyObject → Prop) : Typing :=
   .ofRawFn fun o => p o.toPyObject
@@ -187,16 +183,10 @@ open Internal in
 @[simp, grind .] public theorem PyObject.HasTyping.object : o ⦂ object :=
   Py.Raw.HasTyping.object
 
-@[deprecated PyObject.HasTyping.object (since := "2026-12-04")]
-public abbrev PyObject.HasType.object := @PyObject.HasTyping.object
-
 namespace Py
 
 @[simp, grind! .] public theorem toPyObject_hasTyping  :
   (self : Py T) ⦂ T := self.raw_hasTyping
-
-@[deprecated toPyObject_hasTyping (since := "2026-12-04")]
-public abbrev toPyObject_hasType := @toPyObject_hasTyping
 
 @[inline] public def ofPyObject (o : PyObject) (h : o ⦂ T) : Py T :=
   Internal.Py.mk o.raw h

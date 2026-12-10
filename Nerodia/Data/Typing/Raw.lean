@@ -39,22 +39,6 @@ namespace Typing
 export ToTypeExpr (toTypeExpr)
 end Typing
 
-set_option linter.deprecated false in
-/--
-Auxiliary type used for values representing a static Python constant.
-
-Similar to {lean}`Lean.Parser.Category`, definitions of this type have no
-content, they simply reserve names that can be coerced into other types (e.g.,
-{lean}`TypeExpr` or {lean}`Typing`) via {lean}`CoeDep`.
-
-**Users of Nerodia should not define values of this type themselves.**
--/
-@[deprecated "Deprecated without replacement." (since := "2026-12-04")]
-public structure Constant where
-  private mk ::
-    private val : NonScalar
-    deriving Inhabited
-
 unseal Typing in
 public def Internal.Py.Raw.HasTyping (T : Typing) (o : Py.Raw) : Prop :=
   T o

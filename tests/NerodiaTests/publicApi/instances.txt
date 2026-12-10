@@ -118,8 +118,6 @@ Nerodia.instDecidablePyStr
 Nerodia.instDecidablePyTrue
 Nerodia.instDecidablePyTuple
 Nerodia.instDecidablePyType
-Nerodia.instInhabitedConstant
-Nerodia.instInhabitedConstant.default
 Nerodia.instInhabitedPyModuleInit
 Nerodia.instIsPyPy
 Nerodia.instMonadLiftBaseIOPyBaseIO
