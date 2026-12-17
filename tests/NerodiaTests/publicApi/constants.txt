@@ -203,9 +203,16 @@ Nerodia.PyInt.toUInt64?
 Nerodia.PyInt.toUInt8?
 Nerodia.PyInt.toUSize?
 Nerodia.PyList (type abbrev)
+Nerodia.PyList.append
 Nerodia.PyList.getArray
+Nerodia.PyList.getListItem
 Nerodia.PyList.getSize
 Nerodia.PyList.getUSize
+Nerodia.PyList.insert
+Nerodia.PyList.new
+Nerodia.PyList.reverse
+Nerodia.PyList.setListItem
+Nerodia.PyList.sort
 Nerodia.PyMethFastCall (irreducible)
 Nerodia.PyMethFastCall.ofPyIO
 Nerodia.PyMethNoArgs (irreducible)

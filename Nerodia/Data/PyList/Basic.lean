@@ -26,6 +26,24 @@ public opaque mkPyList (xs : @& Array PyObject) : CPyIO PyList
 namespace PyList
 
 /--
+Returns a new, uninitialized Python {lit}`list` of {lean}`size` items.
+
+**Safety:** Users must ensure all items have been set to a real object
+before exposing the list to Python code.
+-/
+@[extern "nerodia_py_list_new"]
+opaque newUnsafe (size : USize) : CPyIO PyList
+
+/--
+Returns a new, empty Python {lit}`list`.
+
+This is equivalent to the Python expression {lit}`list()`.
+-/
+@[inline]
+public def new : CPyIO PyList :=
+  newUnsafe 0
+
+/--
 Returns the current items in the list data of {lean}`self` as a Lean {lean}`Array`.
 
 **Safety:** Users must ensure a Python context exists.
@@ -71,3 +89,53 @@ This is equivalent to the Python expression {lit}`list.__len__(self)`.
 @[inline]
 public def getSize (self : PyList) : PyBaseIO Nat :=
   return (← self.getUSize).toNat
+
+/--
+Returns the item at {lean}`i` in the list data of {lean}`self`.
+
+This is equivalent to the Python expression {lit}`list.__getitem__(self, i)`.
+-/
+@[extern "nerodia_py_list_get_item"]
+public opaque getListItem (self : @& PyList) (i : USize) : CPyIO PyObject
+
+/--
+Sets the item at {lean}`i` in the list data of {lean}`self` to {lean}`item`.
+
+This is equivalent to the Python expression {lit}`list.__setitem__(self, i, item)`.
+-/
+@[extern "nerodia_py_list_set_item"]
+public opaque setListItem
+  (self : @& PyList) (i : USize) (item : @& PyObject) : CPyUnitIO
+
+/--
+Appends {lean}`item` to the end of the list data of {lean}`self`.
+
+This is equivalent to the Python expression {lit}`list.append(self, item)`.
+-/
+@[extern "nerodia_py_list_append"]
+public opaque append (self : @& PyList) (item : @& PyObject) : CPyUnitIO
+
+/--
+Inserts {lean}`item` before {lean}`i` in the list data of {lean}`self`.
+
+This is equivalent to the Python expression {lit}`list.insert(self, i, item)`.
+-/
+@[extern "nerodia_py_list_insert"]
+public opaque insert
+  (self : @& PyList) (i : ISize) (item : @& PyObject) : CPyUnitIO
+
+/--
+Sorts the list data of {lean}`self` in place.
+
+This is equivalent to the Python expression {lit}`list.sort(self)`.
+-/
+@[extern "nerodia_py_list_sort"]
+public opaque sort (self : @& PyList) : CPyUnitIO
+
+/--
+Reverses the list data of {lean}`self` in place.
+
+This is equivalent to the Python expression {lit}`list.reverse(self)`.
+-/
+@[extern "nerodia_py_list_reverse"]
+public opaque reverse (self : @& PyList) : CPyUnitIO

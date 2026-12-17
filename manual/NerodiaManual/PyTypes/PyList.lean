@@ -22,6 +22,13 @@ tag := "PyList"
 {docstring Nerodia.Typing.list}
 {docstring Nerodia.mkPyList}
 
+{docstring Nerodia.PyList.new}
 {docstring Nerodia.PyList.getArray}
 {docstring Nerodia.PyList.getSize}
 {docstring Nerodia.PyList.getUSize}
+{docstring Nerodia.PyList.getListItem}
+{docstring Nerodia.PyList.setListItem}
+{docstring Nerodia.PyList.append}
+{docstring Nerodia.PyList.insert}
+{docstring Nerodia.PyList.sort}
+{docstring Nerodia.PyList.reverse}

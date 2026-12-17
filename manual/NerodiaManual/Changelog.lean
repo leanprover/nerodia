@@ -51,7 +51,17 @@ tag := "lean-v4.37"
 shortTitle := "lean-v4.37"
 %%%
 
+:::leanSection
+```lean -show
+open PyList
+```
+
+- More `PyList` API: {lean}`new`, {lean}`getListItem`, {lean}`setListItem`,
+{lean}`append`, {lean}`insert`, {lean}`sort`, and {lean}`reverse`.
+
 - Removed API deprecated in Nerodia for Lean 4.36.
+
+:::
 
 # Nerodia for Lean 4.36
 %%%

@@ -77,6 +77,43 @@ info: ['a', 2]
   IO.println (← (← mkPyList #[]).repr)
 
 /--
+info: ['a']
+[]
+['b', 'c', 'a']
+'c'
+['b', 'd', 'a']
+['a', 'b', 'd']
+['d', 'b', 'a']
+list index out of range
+list assignment index out of range
+-/
+#guard_msgs in
+#eval PyIO.toIO do
+  let xs ← PyList.new
+  let ys ← PyList.new
+  xs.append (← mkPyStr "a")
+  IO.println (← xs.repr)
+  IO.println (← ys.repr)
+  xs.insert 0 (← mkPyStr "b")
+  xs.insert (-1) (← mkPyStr "c")
+  IO.println (← xs.repr)
+  IO.println (← (← xs.getListItem 1).repr)
+  xs.setListItem 1 (← mkPyStr "d")
+  IO.println (← xs.repr)
+  xs.sort
+  IO.println (← xs.repr)
+  xs.reverse
+  IO.println (← xs.repr)
+  try
+    discard <| xs.getListItem 3
+  catch e =>
+    IO.println (← e.str)
+  try
+    xs.setListItem 3 (← mkPyStr "e")
+  catch e =>
+    IO.println (← e.str)
+
+/--
 info: 2
 2
 true

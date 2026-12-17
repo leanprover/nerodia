@@ -891,6 +891,11 @@ LEAN_EXPORT size_t nerodia_py_tuple_usize(b_lean_obj_arg self) {
 
 /** ### Lists */
 
+/* newUnsafe : USize -> CPyIO PyList */
+LEAN_EXPORT size_t nerodia_py_list_new(size_t size) {
+  return (size_t)PyList_New((Py_ssize_t)size);
+}
+
 /* mkPyList : @& Array PyObject -> CPyIO PyList */
 LEAN_EXPORT size_t nerodia_mk_py_list(b_lean_obj_arg xs) {
   size_t size = lean_array_size(xs);
@@ -926,6 +931,43 @@ LEAN_EXPORT size_t nerodia_py_list_get_usize(b_lean_obj_arg self) {
   // `self` must be a proper Python list object to avoid raising an error.
   assert(PyList_Check(list));
   return (size_t)PyList_Size(list);
+}
+
+/* getListItem : @& PyList -> USize -> CPyIO PyObject */
+LEAN_EXPORT size_t nerodia_py_list_get_item(b_lean_obj_arg self, size_t i) {
+  return (size_t)PyList_GetItemRef(nerodia_to_object(self), (Py_ssize_t)i);
+}
+
+/* setListItem : @& PyList -> USize -> @& PyObject -> CPyUnitIO */
+LEAN_EXPORT uint32_t nerodia_py_list_set_item
+  (b_lean_obj_arg self, size_t i, b_lean_obj_arg item)
+{
+  // `PyList_SetItem` steals the new reference, even on failure.
+  return (uint32_t)PyList_SetItem(nerodia_to_object(self),
+    (Py_ssize_t)i, Py_NewRef(nerodia_to_object(item)));
+}
+
+/* append : @& PyList -> @& PyObject -> CPyUnitIO */
+LEAN_EXPORT uint32_t nerodia_py_list_append(b_lean_obj_arg self, b_lean_obj_arg item) {
+  return (uint32_t)PyList_Append(nerodia_to_object(self), nerodia_to_object(item));
+}
+
+/* insert : @& PyList -> ISize -> @& PyObject -> CPyUnitIO */
+LEAN_EXPORT uint32_t nerodia_py_list_insert
+  (b_lean_obj_arg self, size_t i, b_lean_obj_arg item)
+{
+  return (uint32_t)PyList_Insert(nerodia_to_object(self),
+    (Py_ssize_t)i, nerodia_to_object(item));
+}
+
+/* sort : @& PyList -> CPyUnitIO */
+LEAN_EXPORT uint32_t nerodia_py_list_sort(b_lean_obj_arg self) {
+  return (uint32_t)PyList_Sort(nerodia_to_object(self));
+}
+
+/* reverse : @& PyList -> CPyUnitIO */
+LEAN_EXPORT uint32_t nerodia_py_list_reverse(b_lean_obj_arg self) {
+  return (uint32_t)PyList_Reverse(nerodia_to_object(self));
 }
 
 /** ### Integers */
