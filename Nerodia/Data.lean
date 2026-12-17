@@ -18,12 +18,14 @@ public import Nerodia.Data.PyBool
 public import Nerodia.Data.PyBuffer
 public import Nerodia.Data.PyBytes
 public import Nerodia.Data.PyDict
+public import Nerodia.Data.PyEllipsis
 public import Nerodia.Data.PyFloat
 public import Nerodia.Data.PyInt
 public import Nerodia.Data.PyList
 public import Nerodia.Data.PyModule
 public import Nerodia.Data.PyNever
 public import Nerodia.Data.PyNone
+public import Nerodia.Data.PyNotImplemented
 public import Nerodia.Data.PyStr
 public import Nerodia.Data.PyTuple
 public import Nerodia.Data.PyType

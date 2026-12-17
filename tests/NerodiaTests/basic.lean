@@ -315,6 +315,14 @@ argument of type 'int' is not a container or iterable
 #guard_msgs in
 #eval PyIO.toIO do (← getPyNone).repr
 
+/-- info: Ellipsis -/
+#guard_msgs in
+#eval PyIO.toIO do (← getPyEllipsis).repr
+
+/-- info: NotImplemented -/
+#guard_msgs in
+#eval PyIO.toIO do (← getPyNotImplemented).repr
+
 open Internal Nerodia in
 /-- error: SystemError: no exception was set -/
 #guard_msgs in

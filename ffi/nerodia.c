@@ -531,6 +531,40 @@ LEAN_EXPORT uint8_t nerodia_py_object_is_none(b_lean_obj_arg self) {
   return nerodia_to_object(self) == Py_None;
 }
 
+/* ### Ellipsis */
+
+/* ellipsis : @& PyEnvironment -> PyEllipsis */
+LEAN_EXPORT lean_obj_res nerodia_py_environment_ellipsis(b_lean_obj_arg env) {
+  return nerodia_of_immortal_object(Py_Ellipsis, env);
+}
+
+/* getPyEllipsis : CPyBaseIO PyEllipsis */
+LEAN_EXPORT size_t nerodia_get_py_ellipsis() {
+  return (size_t)Py_Ellipsis;
+}
+
+/* isEllipsis : @& PyObject -> Bool */
+LEAN_EXPORT uint8_t nerodia_py_object_is_ellipsis(b_lean_obj_arg self) {
+  return nerodia_to_object(self) == Py_Ellipsis;
+}
+
+/* ### NotImplemented */
+
+/* notImplemented : @& PyEnvironment -> PyNotImplemented */
+LEAN_EXPORT lean_obj_res nerodia_py_environment_not_implemented(b_lean_obj_arg env) {
+  return nerodia_of_immortal_object(Py_NotImplemented, env);
+}
+
+/* getPyNotImplemented : CPyBaseIO PyNotImplemented */
+LEAN_EXPORT size_t nerodia_get_py_not_implemented() {
+  return (size_t)Py_NotImplemented;
+}
+
+/* isNotImplemented : @& PyObject -> Bool */
+LEAN_EXPORT uint8_t nerodia_py_object_is_not_implemented(b_lean_obj_arg self) {
+  return nerodia_to_object(self) == Py_NotImplemented;
+}
+
 /* ### bool */
 
 /* false : @& PyEnvironment -> PyFalse */

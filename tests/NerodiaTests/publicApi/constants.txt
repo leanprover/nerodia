@@ -179,10 +179,13 @@ Nerodia.PyDict.getValues
 Nerodia.PyDict.new
 Nerodia.PyDict.setDictItem
 Nerodia.PyEOFError (type abbrev)
+Nerodia.PyEllipsis (type abbrev)
 Nerodia.PyEnvironment
+Nerodia.PyEnvironment.ellipsis
 Nerodia.PyEnvironment.false
 Nerodia.PyEnvironment.getOrInit
 Nerodia.PyEnvironment.none
+Nerodia.PyEnvironment.notImplemented
 Nerodia.PyEnvironment.true
 Nerodia.PyException (type abbrev)
 Nerodia.PyFalse (type abbrev)
@@ -243,6 +246,7 @@ Nerodia.PyModuleInit.ofPyIO
 Nerodia.PyNever (type abbrev)
 Nerodia.PyNever.elim (irreducible)
 Nerodia.PyNone (type abbrev)
+Nerodia.PyNotImplemented (type abbrev)
 Nerodia.PyOSError (type abbrev)
 Nerodia.PyObject (type abbrev)
 Nerodia.PyObject.HasTyping
@@ -362,6 +366,7 @@ Nerodia.TypeExpr.bool (irreducible)
 Nerodia.TypeExpr.buffer (irreducible)
 Nerodia.TypeExpr.bytes (irreducible)
 Nerodia.TypeExpr.dict (irreducible)
+Nerodia.TypeExpr.ellipsisType (irreducible)
 Nerodia.TypeExpr.eofError (irreducible)
 Nerodia.TypeExpr.exception (irreducible)
 Nerodia.TypeExpr.false (irreducible)
@@ -371,6 +376,7 @@ Nerodia.TypeExpr.list (irreducible)
 Nerodia.TypeExpr.moduleType (irreducible)
 Nerodia.TypeExpr.never (irreducible)
 Nerodia.TypeExpr.none (irreducible)
+Nerodia.TypeExpr.notImplementedType (irreducible)
 Nerodia.TypeExpr.object (irreducible)
 Nerodia.TypeExpr.ofString
 Nerodia.TypeExpr.optional
@@ -406,6 +412,7 @@ Nerodia.Typing.bool_eq_false_union_true
 Nerodia.Typing.buffer
 Nerodia.Typing.bytes
 Nerodia.Typing.dict
+Nerodia.Typing.ellipsisType
 Nerodia.Typing.eofError
 Nerodia.Typing.exception
 Nerodia.Typing.ext
@@ -423,6 +430,7 @@ Nerodia.Typing.never
 Nerodia.Typing.never_inter
 Nerodia.Typing.never_union
 Nerodia.Typing.none
+Nerodia.Typing.notImplementedType
 Nerodia.Typing.object
 Nerodia.Typing.object_inter
 Nerodia.Typing.object_union
@@ -455,12 +463,15 @@ Nerodia.buffer (alias)
 Nerodia.bytes (alias)
 Nerodia.decode
 Nerodia.dict (alias)
+Nerodia.ellipsisType (alias)
 Nerodia.eofError (alias)
 Nerodia.exception (alias)
 Nerodia.float (alias)
+Nerodia.getPyEllipsis
 Nerodia.getPyEnvironment (alias)
 Nerodia.getPyFalse
 Nerodia.getPyNone
+Nerodia.getPyNotImplemented
 Nerodia.getPyTrue
 Nerodia.import
 Nerodia.int (alias)
@@ -487,6 +498,7 @@ Nerodia.mkPyUInt8
 Nerodia.mkPyUSize
 Nerodia.moduleType (alias)
 Nerodia.never (alias)
+Nerodia.notImplementedType (alias)
 Nerodia.null (alias)
 Nerodia.object (alias)
 Nerodia.osError (alias)

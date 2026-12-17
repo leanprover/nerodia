@@ -154,6 +154,18 @@ open Lean Elab Command in
 /-- info: (o: None, /) -> None -/
 #guard_msgs in #check_fn (o : PyNone) : PyIO PyNone
 
+/-- info: EllipsisType -/
+#guard_msgs in #check_attr PyIO PyEllipsis
+
+/-- info: (o: EllipsisType, /) -> EllipsisType -/
+#guard_msgs in #check_fn (o : PyEllipsis) : PyIO PyEllipsis
+
+/-- info: NotImplementedType -/
+#guard_msgs in #check_attr PyIO PyNotImplemented
+
+/-- info: (o: NotImplementedType, /) -> NotImplementedType -/
+#guard_msgs in #check_fn (o : PyNotImplemented) : PyIO PyNotImplemented
+
 /-- info: Literal[False] -/
 #guard_msgs in #check_attr PyIO PyFalse
 
