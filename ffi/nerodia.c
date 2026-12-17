@@ -685,6 +685,11 @@ LEAN_EXPORT uint8_t nerodia_py_object_is_list_instance(b_lean_obj_arg self) {
   return PyList_Check(nerodia_to_object(self));
 }
 
+/* isDictInstance : @& PyObject -> Bool */
+LEAN_EXPORT uint8_t nerodia_py_object_is_dict_instance(b_lean_obj_arg self) {
+  return PyDict_Check(nerodia_to_object(self));
+}
+
 /* isIntInstance : @& PyObject -> Bool */
 LEAN_EXPORT uint8_t nerodia_py_object_is_int_instance(b_lean_obj_arg self) {
   return PyLong_Check(nerodia_to_object(self));
@@ -968,6 +973,72 @@ LEAN_EXPORT uint32_t nerodia_py_list_sort(b_lean_obj_arg self) {
 /* reverse : @& PyList -> CPyUnitIO */
 LEAN_EXPORT uint32_t nerodia_py_list_reverse(b_lean_obj_arg self) {
   return (uint32_t)PyList_Reverse(nerodia_to_object(self));
+}
+
+/** ### Dictionaries */
+
+/* new : CPyIO PyDict */
+LEAN_EXPORT size_t nerodia_py_dict_new(void) {
+  return (size_t)PyDict_New();
+}
+
+/* getKeys : @& PyDict -> CPyIO PyList */
+LEAN_EXPORT size_t nerodia_py_dict_get_keys(b_lean_obj_arg self) {
+  return (size_t)PyDict_Keys(nerodia_to_object(self));
+}
+
+/* getValues : @& PyDict -> CPyIO PyList */
+LEAN_EXPORT size_t nerodia_py_dict_get_values(b_lean_obj_arg self) {
+  return (size_t)PyDict_Values(nerodia_to_object(self));
+}
+
+/* getItems : @& PyDict -> CPyIO PyList */
+LEAN_EXPORT size_t nerodia_py_dict_get_items(b_lean_obj_arg self) {
+  return (size_t)PyDict_Items(nerodia_to_object(self));
+}
+
+/* getUSizeUnsafe : @& PyDict -> BaseIO USize */
+LEAN_EXPORT size_t nerodia_py_dict_get_usize(b_lean_obj_arg self) {
+  PyObject* dict = nerodia_to_object(self);
+  // `self` must be a proper Python dictionary object to avoid raising an error.
+  assert(PyDict_Check(dict));
+  return (size_t)PyDict_Size(dict);
+}
+
+/* getDictItemUnsafe? : @& PyDict -> @& PyObject -> BaseIO (Option (Option PyObject)) */
+LEAN_EXPORT lean_obj_res nerodia_py_dict_get_item(b_lean_obj_arg self, b_lean_obj_arg key) {
+  PyObject* val;
+  int r = PyDict_GetItemRef(nerodia_to_object(self), nerodia_to_object(key), &val);
+  if (r < 0) {
+    return lean_box(0); // Option.none
+  }
+  lean_object* val_opt = lean_box(0); // Option.none
+  if (r > 0) {
+    val_opt = lean_alloc_ctor(1, 1, 0);
+    lean_ctor_set(val_opt, 0, nerodia_of_object(val, self)); // Option.some
+  }
+  lean_object* opt = lean_alloc_ctor(1, 1, 0);
+  lean_ctor_set(opt, 0, val_opt); // Option.some
+  return opt;
+}
+
+/* setDictItem : @& PyDict -> @& PyObject -> @& PyObject -> CPyUnitIO */
+LEAN_EXPORT uint32_t nerodia_py_dict_set_item
+  (b_lean_obj_arg self, b_lean_obj_arg key, b_lean_obj_arg val)
+{
+  return (uint32_t)PyDict_SetItem(nerodia_to_object(self),
+    nerodia_to_object(key), nerodia_to_object(val));
+}
+
+/* delDictItem : @& PyDict -> @& PyObject -> CPyUnitIO */
+LEAN_EXPORT uint32_t nerodia_py_dict_del_item(b_lean_obj_arg self, b_lean_obj_arg key) {
+  return (uint32_t)PyDict_DelItem(nerodia_to_object(self), nerodia_to_object(key));
+}
+
+/* clearUnsafe : @& PyDict -> BaseIO Unit */
+LEAN_EXPORT lean_obj_res nerodia_py_dict_clear(b_lean_obj_arg self) {
+  PyDict_Clear(nerodia_to_object(self));
+  return lean_box(0);
 }
 
 /** ### Integers */

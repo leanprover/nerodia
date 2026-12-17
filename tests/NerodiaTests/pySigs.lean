@@ -202,6 +202,12 @@ open Lean Elab Command in
 /-- info: (xs: list, /) -> list -/
 #guard_msgs in #check_fn (xs : PyList) : PyIO PyList
 
+/-- info: dict -/
+#guard_msgs in #check_attr PyIO PyDict
+
+/-- info: (xs: dict, /) -> dict -/
+#guard_msgs in #check_fn (xs : PyDict) : PyIO PyDict
+
 /-! ### Lean Types -/
 
 /-- info: int | None -/

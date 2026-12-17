@@ -161,6 +161,17 @@ Nerodia.PyBytes.size_eq
 Nerodia.PyBytes.toByteArray
 Nerodia.PyBytes.usize
 Nerodia.PyBytes.usize_eq
+Nerodia.PyDict (type abbrev)
+Nerodia.PyDict.clear
+Nerodia.PyDict.delDictItem
+Nerodia.PyDict.getDictItem?
+Nerodia.PyDict.getItems
+Nerodia.PyDict.getKeys
+Nerodia.PyDict.getSize
+Nerodia.PyDict.getUSize
+Nerodia.PyDict.getValues
+Nerodia.PyDict.new
+Nerodia.PyDict.setDictItem
 Nerodia.PyEOFError (type abbrev)
 Nerodia.PyEnvironment
 Nerodia.PyEnvironment.false
@@ -338,6 +349,7 @@ Nerodia.TypeExpr.baseException (irreducible)
 Nerodia.TypeExpr.bool (irreducible)
 Nerodia.TypeExpr.buffer (irreducible)
 Nerodia.TypeExpr.bytes (irreducible)
+Nerodia.TypeExpr.dict (irreducible)
 Nerodia.TypeExpr.eofError (irreducible)
 Nerodia.TypeExpr.exception (irreducible)
 Nerodia.TypeExpr.false (irreducible)
@@ -381,6 +393,7 @@ Nerodia.Typing.bool
 Nerodia.Typing.bool_eq_false_union_true
 Nerodia.Typing.buffer
 Nerodia.Typing.bytes
+Nerodia.Typing.dict
 Nerodia.Typing.eofError
 Nerodia.Typing.exception
 Nerodia.Typing.ext
@@ -429,6 +442,7 @@ Nerodia.bool (alias)
 Nerodia.buffer (alias)
 Nerodia.bytes (alias)
 Nerodia.decode
+Nerodia.dict (alias)
 Nerodia.eofError (alias)
 Nerodia.exception (alias)
 Nerodia.float (alias)

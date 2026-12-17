@@ -56,6 +56,8 @@ shortTitle := "lean-v4.37"
 open PyList
 ```
 
+- Basic {lean}`PyDict` API.
+
 - More `PyList` API: {lean}`new`, {lean}`getListItem`, {lean}`setListItem`,
 {lean}`append`, {lean}`insert`, {lean}`sort`, and {lean}`reverse`.
 

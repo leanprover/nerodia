@@ -114,6 +114,75 @@ list assignment index out of range
     IO.println (← e.str)
 
 /--
+info: {'a': 1, 'b': None}
+2
+2
+['a', 'b']
+[1, None]
+[('a', 1), ('b', None)]
+-/
+#guard_msgs in
+#eval PyIO.toIO do
+  let dict ← PyDict.new
+  dict.setDictItem (← mkPyStr "a") (← mkPyInt 1)
+  dict.setDictItem (← mkPyStr "b") (← getPyNone)
+  IO.println (← dict.repr)
+  IO.println (← dict.getSize)
+  IO.println (← dict.getUSize)
+  IO.println (← (← dict.getKeys).repr)
+  IO.println (← (← dict.getValues).repr)
+  IO.println (← (← dict.getItems).repr)
+
+/--
+info: {'a': 1}
+{}
+some 1
+none
+{}
+KeyError('a')
+unhashable
+unhashable
+{'a': 1}
+{}
+-/
+#guard_msgs in
+#eval PyIO.toIO do
+  let a ← mkPyStr "a"
+  let one ← mkPyInt 1
+  let xs ← PyDict.new
+  let ys ← PyDict.new
+  xs.setDictItem a one
+  IO.println (← xs.repr)
+  IO.println (← ys.repr)
+  let printItem (key : PyObject) : PyIO Unit := do
+    if let some val ← xs.getDictItem? key then
+      IO.println s!"some {← val.repr}"
+    else
+      IO.println "none"
+  printItem a
+  printItem one
+  xs.delDictItem a
+  IO.println (← xs.repr)
+  try
+    xs.delDictItem a
+  catch e =>
+    IO.println (← e.repr)
+  -- the message of the `TypeError` varies across Python versions
+  let list ← PyList.new
+  try
+    discard <| xs.getDictItem? list
+  catch _ =>
+    IO.println "unhashable"
+  try
+    xs.setDictItem list one
+  catch _ =>
+    IO.println "unhashable"
+  xs.setDictItem a one
+  IO.println (← xs.repr)
+  xs.clear
+  IO.println (← xs.repr)
+
+/--
 info: 2
 2
 true

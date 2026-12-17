@@ -48,6 +48,7 @@ Nerodia.Typing.instNonemptyPyBaseException
 Nerodia.Typing.instNonemptyPyBool
 Nerodia.Typing.instNonemptyPyBuffer
 Nerodia.Typing.instNonemptyPyBytes
+Nerodia.Typing.instNonemptyPyDict
 Nerodia.Typing.instNonemptyPyEofError
 Nerodia.Typing.instNonemptyPyException
 Nerodia.Typing.instNonemptyPyFloat
@@ -79,6 +80,7 @@ Nerodia.instCoeDepTypingBaseExceptionTypeExpr
 Nerodia.instCoeDepTypingBoolTypeExpr
 Nerodia.instCoeDepTypingBufferTypeExpr
 Nerodia.instCoeDepTypingBytesTypeExpr
+Nerodia.instCoeDepTypingDictTypeExpr
 Nerodia.instCoeDepTypingEofErrorTypeExpr
 Nerodia.instCoeDepTypingExceptionTypeExpr
 Nerodia.instCoeDepTypingFloatTypeExpr
@@ -105,6 +107,7 @@ Nerodia.instDecidablePyAny
 Nerodia.instDecidablePyBaseException
 Nerodia.instDecidablePyBool
 Nerodia.instDecidablePyBytes
+Nerodia.instDecidablePyDict
 Nerodia.instDecidablePyFalse
 Nerodia.instDecidablePyFloat
 Nerodia.instDecidablePyInt
@@ -172,6 +175,7 @@ Nerodia.instToTypeExprBaseException
 Nerodia.instToTypeExprBool
 Nerodia.instToTypeExprBuffer
 Nerodia.instToTypeExprBytes
+Nerodia.instToTypeExprDict
 Nerodia.instToTypeExprEofError
 Nerodia.instToTypeExprException
 Nerodia.instToTypeExprFalse
@@ -197,6 +201,7 @@ Nerodia.instViewPyBaseExceptionPyBaseException
 Nerodia.instViewPyBoolPyBool
 Nerodia.instViewPyBufferPyBuffer
 Nerodia.instViewPyBytesPyBytes
+Nerodia.instViewPyDictPyDict
 Nerodia.instViewPyEofErrorPyEOFError
 Nerodia.instViewPyExceptionPyException
 Nerodia.instViewPyFalsePyFalse

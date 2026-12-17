@@ -33,6 +33,14 @@ def encodeUTF8 (s : String) : ByteArray :=
   s.toByteArray
 
 @[py_module_fn]
+def reverseDict (xs : PyDict) : PyIO PyDict := do
+  let ys ← PyDict.new
+  for k in (← (← xs.getKeys).getArray).reverse do
+    if let some v ← xs.getDictItem? k then
+      ys.setDictItem k v
+  return ys
+
+@[py_module_fn]
 def reverseList (xs : PyList) : PyIO PyList := do
   mkPyList (← xs.getArray).reverse
 
