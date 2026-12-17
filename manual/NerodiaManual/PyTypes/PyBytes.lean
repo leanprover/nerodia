@@ -26,3 +26,5 @@ tag := "PyBytes"
 {docstring Nerodia.PyBytes.toByteArray}
 {docstring Nerodia.PyBytes.size}
 {docstring Nerodia.PyBytes.usize}
+{docstring Nerodia.PyBytes.get}
+{docstring Nerodia.PyBytes.uget}

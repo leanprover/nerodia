@@ -155,10 +155,16 @@ Nerodia.PyBufferView.getByteArray_spec
 Nerodia.PyBufferView.toPyBuffer
 Nerodia.PyBufferView.toPyBuffer_eq_toPy
 Nerodia.PyBytes (type abbrev)
+Nerodia.PyBytes.get
+Nerodia.PyBytes.getElem_eq
+Nerodia.PyBytes.get_eq
 Nerodia.PyBytes.size
 Nerodia.PyBytes.sizeImpl
 Nerodia.PyBytes.size_eq
 Nerodia.PyBytes.toByteArray
+Nerodia.PyBytes.uget
+Nerodia.PyBytes.ugetElem_eq
+Nerodia.PyBytes.uget_eq
 Nerodia.PyBytes.usize
 Nerodia.PyBytes.usize_eq
 Nerodia.PyDict (type abbrev)
@@ -324,10 +330,16 @@ Nerodia.PyThreadCtxT.run'
 Nerodia.PyThreadCtxT.toM
 Nerodia.PyTrue (type abbrev)
 Nerodia.PyTuple (type abbrev)
+Nerodia.PyTuple.get
+Nerodia.PyTuple.getElem_eq
+Nerodia.PyTuple.get_eq
 Nerodia.PyTuple.size
 Nerodia.PyTuple.sizeImpl
 Nerodia.PyTuple.size_eq
 Nerodia.PyTuple.toArray
+Nerodia.PyTuple.uget
+Nerodia.PyTuple.ugetElem_eq
+Nerodia.PyTuple.uget_eq
 Nerodia.PyTuple.usize
 Nerodia.PyTuple.usize_eq
 Nerodia.PyType (type abbrev)

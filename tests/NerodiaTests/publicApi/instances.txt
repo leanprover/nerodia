@@ -21,6 +21,8 @@ Nerodia.PyBaseExceptionView.instCoeOutPyBaseExceptionOfToPyBaseException
 Nerodia.PyBaseIO.instMonadEvalBaseIO
 Nerodia.PyBoolView.instCoeOutPyBoolOfToPyBool
 Nerodia.PyBufferView.instCoeOutPyBufferOfToPyBuffer
+Nerodia.PyBytes.instGetElemNatUInt8LtSize
+Nerodia.PyBytes.instGetElemUSizeUInt8LtNatToNatSize
 Nerodia.PyFloat.instToString
 Nerodia.PyIO.instInhabited
 Nerodia.PyIO.instMonadEvalIO
@@ -40,6 +42,8 @@ Nerodia.PyThreadCtxT.instMonadExceptOf
 Nerodia.PyThreadCtxT.instMonadFunctor
 Nerodia.PyThreadCtxT.instMonadLift
 Nerodia.PyThreadCtxT.instMonadPyOfMonad
+Nerodia.PyTuple.instGetElemNatPyObjectLtSize
+Nerodia.PyTuple.instGetElemUSizePyObjectLtNatToNatSize
 Nerodia.Typing.instDecidablePyInter
 Nerodia.Typing.instDecidablePyUnion
 Nerodia.Typing.instHasSubset

@@ -61,6 +61,8 @@ open PyList
 - More `PyList` API: {lean}`new`, {lean}`getListItem`, {lean}`setListItem`,
 {lean}`append`, {lean}`insert`, {lean}`sort`, and {lean}`reverse`.
 
+- Pure indexing (e.g., `xs[i]`) for {lean}`PyBytes` and {lean}`PyTuple`.
+
 - Removed API deprecated in Nerodia for Lean 4.36.
 
 :::

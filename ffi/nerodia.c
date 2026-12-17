@@ -820,6 +820,16 @@ LEAN_EXPORT size_t nerodia_py_bytes_usize(b_lean_obj_arg self) {
   return PyBytes_Size(o);
 }
 
+/* uget : (self : @& PyBytes) -> (i : USize) -> i.toNat < self.size -> UInt8 */
+LEAN_EXPORT uint8_t nerodia_py_bytes_uget(b_lean_obj_arg self, size_t i) {
+  // Note: Context not needed as operations are immutable pointer accesses.
+  PyObject* o = nerodia_to_object(self);
+  // `self` must be a proper Python bytes object to avoid raising an error.
+  assert(PyBytes_Check(o));
+  assert(i < (size_t)PyBytes_Size(o));
+  return (uint8_t)PyBytes_AsString(o)[i];
+}
+
 /* toByteArray : @& PyBytes -> ByteArray */
 LEAN_EXPORT lean_obj_res nerodia_py_bytes_to_byte_array(b_lean_obj_arg self) {
   // Note: Context not needed as operations are immutable pointer accesses.
@@ -892,6 +902,20 @@ LEAN_EXPORT size_t nerodia_py_tuple_usize(b_lean_obj_arg self) {
   // `self` must be a proper Python tuple object to avoid raising an error.
   assert(PyTuple_Check(tup));
   return (size_t)PyTuple_Size(tup);
+}
+
+/* uget : (self : @& PyTuple) -> (i : USize) -> i.toNat < self.size -> PyObject */
+LEAN_EXPORT lean_obj_res nerodia_py_tuple_uget(b_lean_obj_arg self, size_t i) {
+  PyObject* tup = nerodia_to_object(self);
+  // `self` must be a proper Python tuple object to avoid raising an error.
+  assert(PyTuple_Check(tup));
+  // `i` must be in bounds to avoid raising an error.
+  assert(i < (size_t)PyTuple_Size(tup));
+  // RC increments require the GIL (on non-free-threaded builds)
+  py_gil_ensure();
+  PyObject* item = Py_NewRef(PyTuple_GetItem(tup, (Py_ssize_t)i));
+  py_gil_release();
+  return nerodia_of_object(item, self);
 }
 
 /** ### Lists */

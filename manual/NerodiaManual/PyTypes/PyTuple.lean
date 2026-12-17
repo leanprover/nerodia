@@ -25,3 +25,5 @@ tag := "PyTuple"
 {docstring Nerodia.PyTuple.toArray}
 {docstring Nerodia.PyTuple.size}
 {docstring Nerodia.PyTuple.usize}
+{docstring Nerodia.PyTuple.get}
+{docstring Nerodia.PyTuple.uget}

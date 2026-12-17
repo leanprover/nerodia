@@ -56,6 +56,37 @@ info: ('a', 2)
   IO.println (← (← mkPyTuple #[]).repr)
 
 /--
+info: 119
+255
+255
+(some 255)
+true
+-/
+#guard_msgs in
+#eval PyIO.toIO do
+  let bytes ← mkPyBytes (.mk #[119, 255])
+  for h : i in 0...bytes.size do
+    IO.println bytes[i]
+  IO.println bytes[1]!
+  IO.println bytes[(1 : USize)]?
+  IO.println bytes[2]?.isNone
+
+/--
+info: 'a'
+2
+2
+true
+-/
+#guard_msgs in
+#eval PyIO.toIO do
+  let tup ← mkPyTuple #[← mkPyStr "a", ← mkPyInt 2]
+  for h : i in 0...tup.size do
+    IO.println (← tup[i].repr)
+  if let some x := tup[(1 : USize)]? then
+    IO.println (← x.repr)
+  IO.println tup[2]?.isNone
+
+/--
 info: ['a', 2]
 2
 2
