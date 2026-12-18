@@ -13,6 +13,7 @@ public import Nerodia.Data.ExportTypes
 public import Nerodia.Data.OfMkPy
 public import Nerodia.Data.Py
 public import Nerodia.Data.PyAny
+public import Nerodia.Data.PyAsyncIterator
 public import Nerodia.Data.PyBaseException
 public import Nerodia.Data.PyBool
 public import Nerodia.Data.PyBuffer
@@ -22,6 +23,7 @@ public import Nerodia.Data.PyDict
 public import Nerodia.Data.PyEllipsis
 public import Nerodia.Data.PyFloat
 public import Nerodia.Data.PyInt
+public import Nerodia.Data.PyIterator
 public import Nerodia.Data.PyList
 public import Nerodia.Data.PyModule
 public import Nerodia.Data.PyNever

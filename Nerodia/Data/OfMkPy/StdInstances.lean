@@ -15,11 +15,13 @@ public import Nerodia.Data.PyType.Basic
 public import Nerodia.Data.PyAny
 public import Nerodia.Data.PyNone.Basic
 public import Nerodia.Data.PyBool.Basic
+public import Nerodia.Data.PyAsyncIterator.Basic
 public import Nerodia.Data.PyBuffer.Basic
 public import Nerodia.Data.PyBytes.Basic
 public import Nerodia.Data.PyFloat.Basic
 public import Nerodia.Data.PyStr.Basic
 public import Nerodia.Data.PyInt.Basic
+public import Nerodia.Data.PyIterator.Basic
 
 /-!
 # Lean ↔ Python Instances
@@ -60,6 +62,14 @@ public instance : OfPyArg PyAny any where
 public instance : OfPyArg PyBuffer buffer where
   ofPyArg fn i arg := private do (← arg.getPyBuffer?).getDM do
     raiseArgTypeMismatch fn i arg "Buffer"
+
+public instance : OfPyArg PyIterator iterator where
+  ofPyArg fn i arg := private do (← arg.getPyIterator?).getDM do
+    raiseArgTypeMismatch fn i arg "Iterator"
+
+public instance : OfPyArg PyAsyncIterator asyncIterator where
+  ofPyArg fn i arg := private do (← arg.getPyAsyncIterator?).getDM do
+    raiseArgTypeMismatch fn i arg "AsyncIterator"
 
 public instance : MkCPyResult (Py T) T where
   mkCPyResult o := private CPyBaseIO.pure o

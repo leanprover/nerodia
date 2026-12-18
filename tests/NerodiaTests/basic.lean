@@ -360,6 +360,27 @@ argument of type 'int' is not a container or iterable
 #guard_msgs in
 #eval PyIO.toIO do (← getPyNotImplemented).repr
 
+/--
+info: 'a'
+2
+true
+-/
+#guard_msgs in
+#eval PyIO.toIO do
+  let it ← (← mkPyTuple #[← mkPyStr "a", ← mkPyInt 2]).iter
+  repeat do
+    let some x ← it.next? | break
+    IO.println (← x.repr)
+  IO.println (← it.next?).isNone
+
+/-- error: TypeError: 'int' object is not iterable -/
+#guard_msgs in
+#eval PyIO.toIO do discard <| (← mkPyInt 0).iter
+
+/-- error: TypeError: 'int' object is not an async iterable -/
+#guard_msgs in
+#eval PyIO.toIO do discard <| (← mkPyInt 0).aiter
+
 open Internal Nerodia in
 /-- error: SystemError: no exception was set -/
 #guard_msgs in

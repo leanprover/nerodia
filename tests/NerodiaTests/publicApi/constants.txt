@@ -116,6 +116,7 @@ Nerodia.Py.toPyObject_ofPyObject
 Nerodia.Py.toPyObject_promote
 Nerodia.Py.toPy_eq_toPyObject
 Nerodia.PyAny (type abbrev)
+Nerodia.PyAsyncIterator (type abbrev)
 Nerodia.PyAttrInit (irreducible)
 Nerodia.PyAttrInit.ofCPyIO
 Nerodia.PyBaseException (type abbrev)
@@ -233,6 +234,8 @@ Nerodia.PyInt.toUInt32?
 Nerodia.PyInt.toUInt64?
 Nerodia.PyInt.toUInt8?
 Nerodia.PyInt.toUSize?
+Nerodia.PyIterator (type abbrev)
+Nerodia.PyIterator.next?
 Nerodia.PyList (type abbrev)
 Nerodia.PyList.append
 Nerodia.PyList.getArray
@@ -268,6 +271,7 @@ Nerodia.PyObject.HasTyping.promote
 Nerodia.PyObject.HasTyping.right
 Nerodia.PyObject.HasTyping.union_left
 Nerodia.PyObject.HasTyping.union_right
+Nerodia.PyObject.aiter
 Nerodia.PyObject.attachType
 Nerodia.PyObject.bytes
 Nerodia.PyObject.call
@@ -280,10 +284,13 @@ Nerodia.PyObject.getAttr
 Nerodia.PyObject.getAttrByString
 Nerodia.PyObject.getBufferAsByteArray
 Nerodia.PyObject.getItem
+Nerodia.PyObject.getPyAsyncIterator?
 Nerodia.PyObject.getPyBuffer?
+Nerodia.PyObject.getPyIterator?
 Nerodia.PyObject.getType
 Nerodia.PyObject.index
 Nerodia.PyObject.int
+Nerodia.PyObject.iter
 Nerodia.PyObject.len
 Nerodia.PyObject.repr
 Nerodia.PyObject.setAttr
@@ -293,6 +300,8 @@ Nerodia.PyObject.str
 Nerodia.PyObject.toPyObject_attachType
 Nerodia.PyObject.ulen
 Nerodia.PyObjectView (type abbrev)
+Nerodia.PyObjectView.aiter
+Nerodia.PyObjectView.aiter_spec
 Nerodia.PyObjectView.bytes
 Nerodia.PyObjectView.bytes_spec
 Nerodia.PyObjectView.call
@@ -315,14 +324,20 @@ Nerodia.PyObjectView.getBufferAsByteArray
 Nerodia.PyObjectView.getBufferAsByteArray_spec
 Nerodia.PyObjectView.getItem
 Nerodia.PyObjectView.getItem_spec
+Nerodia.PyObjectView.getPyAsyncIterator?
+Nerodia.PyObjectView.getPyAsyncIterator?_spec
 Nerodia.PyObjectView.getPyBuffer?
 Nerodia.PyObjectView.getPyBuffer?_spec
+Nerodia.PyObjectView.getPyIterator?
+Nerodia.PyObjectView.getPyIterator?_spec
 Nerodia.PyObjectView.getType
 Nerodia.PyObjectView.getType_spec
 Nerodia.PyObjectView.index
 Nerodia.PyObjectView.index_spec
 Nerodia.PyObjectView.int
 Nerodia.PyObjectView.int_spec
+Nerodia.PyObjectView.iter
+Nerodia.PyObjectView.iter_spec
 Nerodia.PyObjectView.len
 Nerodia.PyObjectView.len_spec
 Nerodia.PyObjectView.repr
@@ -381,6 +396,7 @@ Nerodia.ToTypeExpr
 Nerodia.ToTypeExpr.mk
 Nerodia.ToTypeExpr.toTypeExpr (proj)
 Nerodia.TypeExpr
+Nerodia.TypeExpr.asyncIterator (irreducible)
 Nerodia.TypeExpr.baseException (irreducible)
 Nerodia.TypeExpr.bool (irreducible)
 Nerodia.TypeExpr.buffer (irreducible)
@@ -393,6 +409,7 @@ Nerodia.TypeExpr.exception (irreducible)
 Nerodia.TypeExpr.false (irreducible)
 Nerodia.TypeExpr.float (irreducible)
 Nerodia.TypeExpr.int (irreducible)
+Nerodia.TypeExpr.iterator (irreducible)
 Nerodia.TypeExpr.list (irreducible)
 Nerodia.TypeExpr.moduleType (irreducible)
 Nerodia.TypeExpr.never (irreducible)
@@ -427,6 +444,7 @@ Nerodia.Typing.Subset.union_left
 Nerodia.Typing.Subset.union_right
 Nerodia.Typing.any
 Nerodia.Typing.any_eq_object
+Nerodia.Typing.asyncIterator
 Nerodia.Typing.baseException
 Nerodia.Typing.bool
 Nerodia.Typing.bool_eq_false_union_true
@@ -446,6 +464,7 @@ Nerodia.Typing.inter
 Nerodia.Typing.inter_iff_and
 Nerodia.Typing.inter_never
 Nerodia.Typing.inter_object
+Nerodia.Typing.iterator
 Nerodia.Typing.list
 Nerodia.Typing.moduleType
 Nerodia.Typing.never
@@ -479,6 +498,7 @@ Nerodia.ViewPy
 Nerodia.ViewPy.eq_py
 Nerodia.ViewPy.mk
 Nerodia.any (alias)
+Nerodia.asyncIterator (alias)
 Nerodia.baseException (alias)
 Nerodia.bool (alias)
 Nerodia.buffer (alias)
@@ -498,6 +518,7 @@ Nerodia.getPyNotImplemented
 Nerodia.getPyTrue
 Nerodia.import
 Nerodia.int (alias)
+Nerodia.iterator (alias)
 Nerodia.list (alias)
 Nerodia.mkPyBool
 Nerodia.mkPyByteArray

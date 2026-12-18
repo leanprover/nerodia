@@ -11,6 +11,8 @@ public import Nerodia.Data.PyInt.Type
 public import Nerodia.Data.PyFloat.Type
 public import Nerodia.Data.PyTuple.Type
 public import Nerodia.Data.PyDict.Type
+public import Nerodia.Data.PyIterator.Type
+public import Nerodia.Data.PyAsyncIterator.Type
 public import Nerodia.Control.CPyIO
 meta import Nerodia.Internal.ViewMethod
 
@@ -197,6 +199,24 @@ This is equivalent to the Python statement {lit}`del self[key]`.
 @[extern "nerodia_py_object_del_item", view_method]
 public opaque delItem
   (self : @& PyObject) (key : @& PyObject) : CPyUnitIO
+
+/-! ## Iterators -/
+
+/--
+Returns an iterator over {lean}`self`.
+
+This is equivalent to the Python expression {lit}`iter(self)`.
+-/
+@[extern "nerodia_py_object_iter", view_method]
+public opaque iter (self : @& PyObject) : CPyIO PyIterator
+
+/--
+Returns an asynchronous iterator over {lean}`self`.
+
+This is equivalent to the Python expression {lit}`aiter(self)`.
+-/
+@[extern "nerodia_py_object_aiter", view_method]
+public opaque aiter (self : @& PyObject) : CPyIO PyAsyncIterator
 
 /-! ## Buffers -/
 

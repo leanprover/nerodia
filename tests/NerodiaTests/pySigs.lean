@@ -184,6 +184,18 @@ open Lean Elab Command in
 /-- info: (buf: Buffer, /) -> Buffer -/
 #guard_msgs in #check_fn (buf : PyBuffer) : PyIO PyBuffer
 
+/-- info: Iterator -/
+#guard_msgs in #check_attr PyIO PyIterator
+
+/-- info: (it: Iterator, /) -> Iterator -/
+#guard_msgs in #check_fn (it : PyIterator) : PyIO PyIterator
+
+/-- info: AsyncIterator -/
+#guard_msgs in #check_attr PyIO PyAsyncIterator
+
+/-- info: (it: AsyncIterator, /) -> AsyncIterator -/
+#guard_msgs in #check_fn (it : PyAsyncIterator) : PyIO PyAsyncIterator
+
 /-- info: type -/
 #guard_msgs in #check_attr PyIO PyType
 

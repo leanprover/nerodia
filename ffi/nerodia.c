@@ -671,6 +671,16 @@ LEAN_EXPORT uint32_t nerodia_py_object_del_item(b_lean_obj_arg self, b_lean_obj_
   return (uint32_t)PyObject_DelItem(nerodia_to_object(self), nerodia_to_object(key));
 }
 
+/* iter : @& PyObject -> CPyIO PyIterator */
+LEAN_EXPORT size_t nerodia_py_object_iter(b_lean_obj_arg self) {
+  return (size_t)PyObject_GetIter(nerodia_to_object(self));
+}
+
+/* aiter : @& PyObject -> CPyIO PyAsyncIterator */
+LEAN_EXPORT size_t nerodia_py_object_aiter(b_lean_obj_arg self) {
+  return (size_t)PyObject_GetAIter(nerodia_to_object(self));
+}
+
 /* getBufferAsByteArrayUnsafe : @& PyObject -> BaseIO (Option ByteArray) */
 LEAN_EXPORT lean_obj_res nerodia_py_object_get_buffer_as_byte_array(b_lean_obj_arg buf) {
   // When Nerodia supports free-threading, ensure thread-safe buffer use.
@@ -977,6 +987,35 @@ LEAN_EXPORT size_t nerodia_py_byte_array_decode(
 /* checkBufferUnsafe : @& PyObject -> BaseIO Bool */
 LEAN_EXPORT uint8_t nerodia_py_object_check_buffer(b_lean_obj_arg o) {
   return PyObject_CheckBuffer(nerodia_to_object(o));
+}
+
+/** ### Iterators */
+
+/* checkIteratorUnsafe : @& PyObject -> BaseIO Bool */
+LEAN_EXPORT uint8_t nerodia_py_object_check_iterator(b_lean_obj_arg o) {
+  return PyIter_Check(nerodia_to_object(o));
+}
+
+/* checkAsyncIteratorUnsafe : @& PyObject -> BaseIO Bool */
+LEAN_EXPORT uint8_t nerodia_py_object_check_async_iterator(b_lean_obj_arg o) {
+  return PyAIter_Check(nerodia_to_object(o));
+}
+
+/* nextUnsafe? : @& PyIterator -> BaseIO (Option (Option PyObject)) */
+LEAN_EXPORT lean_obj_res nerodia_py_iterator_next(b_lean_obj_arg self) {
+  PyObject* item;
+  int r = PyIter_NextItem(nerodia_to_object(self), &item);
+  if (r < 0) {
+    return lean_box(0); // Option.none
+  }
+  lean_object* item_opt = lean_box(0); // Option.none
+  if (r > 0) {
+    item_opt = lean_alloc_ctor(1, 1, 0);
+    lean_ctor_set(item_opt, 0, nerodia_of_object(item, self)); // Option.some
+  }
+  lean_object* opt = lean_alloc_ctor(1, 1, 0);
+  lean_ctor_set(opt, 0, item_opt); // Option.some
+  return opt;
 }
 
 /** ### Tuples */

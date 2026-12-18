@@ -48,6 +48,11 @@ tag := "PyObject"
 {docstring Nerodia.PyObject.setItem}
 {docstring Nerodia.PyObject.delItem}
 
+# Iterators
+
+{docstring Nerodia.PyObject.iter}
+{docstring Nerodia.PyObject.aiter}
+
 # Buffers
 
 {docstring Nerodia.PyObject.getBufferAsByteArray}

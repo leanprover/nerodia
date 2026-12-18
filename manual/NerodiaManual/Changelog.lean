@@ -60,6 +60,9 @@ open PyList
 
 - {lean}`PyEllipsis` and {lean}`PyNotImplemented` types and constants.
 
+- Basic iterator API: {lean}`PyIterator`, {lean}`PyAsyncIterator`, {lean}`PyObject.iter`,
+{lean}`PyObject.aiter`, and {lean}`PyIterator.next?`.
+
 - More `PyList` API: {lean}`new`, {lean}`getListItem`, {lean}`setListItem`,
 {lean}`append`, {lean}`insert`, {lean}`sort`, and {lean}`reverse`.
 
