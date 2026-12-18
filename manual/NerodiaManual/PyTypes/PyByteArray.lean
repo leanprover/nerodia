@@ -27,3 +27,5 @@ tag := "PyByteArray"
 {docstring Nerodia.PyByteArray.getSize}
 {docstring Nerodia.PyByteArray.getUSize}
 {docstring Nerodia.PyByteArray.concat}
+{docstring Nerodia.PyByteArray.decode}
+{docstring Nerodia.PyByteArray.decodeUTF8}

@@ -6,7 +6,8 @@ Authors: Mac Malone
 module
 public import Nerodia.Data.Codec
 public import Nerodia.Data.PyBuffer.Type
-public import Nerodia.Data.PyStr.Type
+public import Nerodia.Data.PyObject.Basic
+public import Nerodia.Data.PyStr.Basic
 public import Nerodia.Control.CPyIO
 meta import Nerodia.Internal.ViewMethod
 
@@ -36,38 +37,28 @@ public def PyObject.getPyBuffer? (self : PyObject) : PyBaseIO (Option PyBuffer) 
 
 namespace PyBuffer
 
-/--
-Returns the bytes of the buffer as a Lean {lean}`ByteArray`.
-
-**Safety:** Users must ensure a Python context exists.
--/
-@[extern "nerodia_py_buffer_get_byte_array"]
-opaque getByteArrayUnsafe (self : @& PyBuffer) : BaseIO (Option ByteArray)
-
-open Internal in
 /-- Returns the bytes of the buffer as a Lean {lean}`ByteArray`. -/
-@[view_method]
-public opaque getByteArray (self : @& PyBuffer) : PyIO ByteArray := .ofPyBaseIOUnsafe do
-  let a? ← self.getByteArrayUnsafe
-  Runtime.hold (← Internal.getPyThreadCtxUnsafe)
-  return a?
+@[inline, view_method deprecated PyObjectView.getBufferAsByteArray (since := "2026-12-18")]
+public def getByteArray (self : PyBuffer) : PyIO ByteArray :=
+  self.getBufferAsByteArray
 
 /--
 Decodes a bytes-like object into a string.
 
 This is equivalent to the Python {lit}`str(self, encoding, errors)`.
 -/
-@[extern "nerodia_py_buffer_decode", view_method]
-public opaque decode (self : @& PyBuffer)
-  (encoding : @& CodecEncoding) (errors : @& CodecErrors := .strict) : CPyIO PyStr
+@[inline, view_method deprecated PyStr.decode (since := "2026-12-18")]
+public def decode (self : PyBuffer)
+  (encoding : CodecEncoding) (errors : CodecErrors := .strict) : CPyIO PyStr :=
+  PyStr.decode self encoding errors
 
 /--
 Decodes bytes as a UTF-8-encoded string.
 
 This is equivalent to {lean}`self.decode .utf8 .strict`.
 -/
-@[inline, view_method]
-public def decodeUTF8 (self : @& PyBuffer) : CPyIO PyStr :=
+@[inline, view_method deprecated PyStr.decodeUTF8 (since := "2026-12-18")]
+public def decodeUTF8 (self : PyBuffer) : CPyIO PyStr :=
   self.decode .utf8 .strict
 
 @[simp, grind =]

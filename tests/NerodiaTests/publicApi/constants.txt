@@ -146,20 +146,26 @@ Nerodia.PyBuffer.decodeUTF8
 Nerodia.PyBuffer.decodeUTF8_eq_decode
 Nerodia.PyBuffer.getByteArray
 Nerodia.PyBufferView (type abbrev)
-Nerodia.PyBufferView.decode
-Nerodia.PyBufferView.decodeUTF8
-Nerodia.PyBufferView.decodeUTF8_spec
-Nerodia.PyBufferView.decode_spec
-Nerodia.PyBufferView.getByteArray
-Nerodia.PyBufferView.getByteArray_spec
+Nerodia.PyBufferView.decode (deprecated)
+Nerodia.PyBufferView.decodeUTF8 (deprecated)
+Nerodia.PyBufferView.decodeUTF8_spec (deprecated)
+Nerodia.PyBufferView.decode_spec (deprecated)
+Nerodia.PyBufferView.getByteArray (deprecated)
+Nerodia.PyBufferView.getByteArray_spec (deprecated)
 Nerodia.PyBufferView.toPyBuffer
 Nerodia.PyBufferView.toPyBuffer_eq_toPy
 Nerodia.PyByteArray (type abbrev)
 Nerodia.PyByteArray.concat
+Nerodia.PyByteArray.decode
+Nerodia.PyByteArray.decodeUTF8
+Nerodia.PyByteArray.decodeUTF8_eq_decode
 Nerodia.PyByteArray.getByteArray
 Nerodia.PyByteArray.getSize
 Nerodia.PyByteArray.getUSize
 Nerodia.PyBytes (type abbrev)
+Nerodia.PyBytes.decode
+Nerodia.PyBytes.decodeUTF8
+Nerodia.PyBytes.decodeUTF8_eq_decode
 Nerodia.PyBytes.get
 Nerodia.PyBytes.getElem_eq
 Nerodia.PyBytes.get_eq
@@ -271,6 +277,7 @@ Nerodia.PyObject.delItem
 Nerodia.PyObject.float
 Nerodia.PyObject.getAttr
 Nerodia.PyObject.getAttrByString
+Nerodia.PyObject.getBufferAsByteArray
 Nerodia.PyObject.getItem
 Nerodia.PyObject.getPyBuffer?
 Nerodia.PyObject.getType
@@ -301,6 +308,8 @@ Nerodia.PyObjectView.getAttr
 Nerodia.PyObjectView.getAttrByString
 Nerodia.PyObjectView.getAttrByString_spec
 Nerodia.PyObjectView.getAttr_spec
+Nerodia.PyObjectView.getBufferAsByteArray
+Nerodia.PyObjectView.getBufferAsByteArray_spec
 Nerodia.PyObjectView.getItem
 Nerodia.PyObjectView.getItem_spec
 Nerodia.PyObjectView.getPyBuffer?
@@ -329,6 +338,9 @@ Nerodia.PyObjectView.ulen
 Nerodia.PyObjectView.ulen_spec
 Nerodia.PyRuntimeError (type abbrev)
 Nerodia.PyStr (type abbrev)
+Nerodia.PyStr.decode
+Nerodia.PyStr.decodeUTF8
+Nerodia.PyStr.decodeUTF8_eq_decode
 Nerodia.PyStr.encode
 Nerodia.PyStr.encodeUTF8
 Nerodia.PyStr.toString

@@ -12,6 +12,8 @@ import Lean.Meta.Basic
 import Lean.DocString.Extension
 import Lean.Elab.DeclarationRange
 import Lean.Compiler.BorrowedAnnotation
+import Lean.Linter.Deprecated
+import Lean.Elab.InfoTree.Main
 
 /-! # {lit}`@[view_method]` -/
 
@@ -69,8 +71,16 @@ binders prepended. It definition passes {lit}`toTy` to {lit}`Ty.meth`.
 
 Also generates a {lit}`TyView.meth_spec` theorem marked {lit}`@[simp, grind =]`
 that equates the view method with the type method it wraps.
+
+If {lean}`deprecation?` is set, the view method is deprecated with it and
+the theorem is deprecated without replacement.
+
+Otherwise, if {lean}`declName` is itself deprecated, both are deprecated
+likewise, in favor of the views of its replacement where they exist.
 -/
-def mkViewMethod (declName : Name) (ref : Syntax) : MetaM Unit := do
+def mkViewMethod
+  (declName : Name) (ref : Syntax) (deprecation? : Option Linter.DeprecationEntry := none)
+: MetaM Unit := do
   let .str tyName methStr := declName
     | throwError "invalid `[view_method]` attribute: \
         declaration name '{declName}' is not of the form `Ty.meth`"
@@ -151,12 +161,43 @@ def mkViewMethod (declName : Name) (ref : Syntax) : MetaM Unit := do
       type := specType
       value := specValue
     }
+    let env ← getEnv
+    -- The view of a replacement `Ty.new` (i.e., `TyView.new`), if it exists
+    let toView? (newName : Name) (sfx := "") : Option Name := do
+      let .str p s := newName | none
+      let viewNewName := Name.str viewName (s ++ sfx)
+      guard (p == tyName && env.contains viewNewName)
+      return viewNewName
+    let noReplacement (since? : Option String) : Linter.DeprecationEntry :=
+      {text? := "Deprecated without replacement.", since?}
+    if let some deprecation := deprecation? then
+      Linter.setDeprecated viewDeclName deprecation
+      Linter.setDeprecated specName (noReplacement deprecation.since?)
+    else if let some deprecation := Linter.deprecatedAttr.getParam? env declName then
+      Linter.setDeprecated viewDeclName
+        {deprecation with newName? := deprecation.newName?.map fun n => (toView? n).getD n}
+      Linter.setDeprecated specName <|
+        match deprecation.newName?.bind (toView? · "_spec") with
+        | some newSpecName => {newName? := newSpecName, since? := deprecation.since?}
+        | none => noReplacement deprecation.since?
     Attribute.add specName `simp (← `(attr| simp))
     Attribute.add specName `grind (← `(attr| grind =))
     -- Provide a syntax reference for the generated declarations
     -- (e.g., for go-to-definition).
     Elab.addDeclarationRangesFromSyntax viewDeclName ref
     Elab.addDeclarationRangesFromSyntax specName ref
+
+/--
+Generates the view version of a method {lit}`Ty.meth` (i.e., {lit}`TyView.meth`).
+
+If the method is deprecated, the generated view method is as well.
+
+With {lit}`deprecated`, the generated view method is deprecated in favor of
+the given replacement (or without replacement if none is given), while the
+method itself is not.
+-/
+syntax (name := view_method) "view_method"
+  (&" deprecated" (ppSpace ident)? (ppSpace str)? " (" &"since" " := " str ")")? : attr
 
 initialize
   let attrName := `view_method
@@ -166,7 +207,15 @@ initialize
     descr := "generate the method on the type's view"
     applicationTime := .afterCompilation
     add := fun declName stx kind => do
-      Attribute.Builtin.ensureNoArgs stx
+      let deprecation? ← match stx with
+        | `(attr| view_method) => pure none
+        | `(attr| view_method deprecated $[$id?]? $[$text?]? (since := $since)) => do
+          let newName? ← id?.mapM (Elab.realizeGlobalConstNoOverloadWithInfo ·)
+          let text? := text?.map (·.getString)
+          let text? := if newName?.isNone && text?.isNone then
+            some "Deprecated without replacement." else text?
+          pure <| some {newName?, text?, since? := some since.getString : Linter.DeprecationEntry}
+        | _ => throwError "ill-formed [view_method] attribute syntax"
       unless kind == AttributeKind.global do
         throwAttrMustBeGlobal attrName kind
       let env ← getEnv
@@ -174,5 +223,5 @@ initialize
         throwAttrDeclInImportedModule attrName declName
       -- The attribute is used as the reference because the declaration's
       -- syntax is not yet recorded when attributes are applied.
-      MetaM.run' <| mkViewMethod declName stx
+      MetaM.run' <| mkViewMethod declName stx deprecation?
   }

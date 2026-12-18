@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mac Malone, Claude Code
 -/
 module
+public import Nerodia.Data.Codec
 public import Nerodia.Data.PyByteArray.Type
+public import Nerodia.Data.PyStr.Type
 public import Nerodia.Control.CPyIO
 
 namespace Nerodia
@@ -80,3 +82,27 @@ This is equivalent to the Python expression {lit}`bytearray.__add__(self, other)
 -/
 @[extern "nerodia_py_byte_array_concat"]
 public opaque concat (self : @& PyByteArray) (other : @& PyByteArray) : CPyIO PyByteArray
+
+/--
+Decodes the current bytes of {lean}`self` into a string.
+
+This is equivalent to the Python expression
+{lit}`str(bytearray.__buffer__(self, 0), encoding, errors)`.
+-/
+@[extern "nerodia_py_byte_array_decode"]
+public opaque decode (self : @& PyByteArray)
+  (encoding : @& CodecEncoding) (errors : @& CodecErrors := .strict) : CPyIO PyStr
+
+/--
+Decodes the current bytes of {lean}`self` as a UTF-8-encoded string.
+
+This is equivalent to {lean}`self.decode .utf8 .strict`.
+-/
+@[inline]
+public def decodeUTF8 (self : @& PyByteArray) : CPyIO PyStr :=
+  self.decode .utf8 .strict
+
+@[simp, grind =]
+public theorem decodeUTF8_eq_decode {bs : PyByteArray} :
+  bs.decodeUTF8 = bs.decode .utf8 .strict
+:= by rfl

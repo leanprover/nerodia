@@ -65,6 +65,13 @@ open PyList
 
 - Pure indexing (e.g., `xs[i]`) for {lean}`PyBytes` and {lean}`PyTuple`.
 
+- {lean}`PyBytes` and {lean}`PyByteArray` now have their own `decode` and `decodeUTF8`,
+which replace those inherited from {lean}`PyBuffer`.
+
+- {lean}`PyStr.decode`, {lean}`PyStr.decodeUTF8`, and {lean}`PyObject.getBufferAsByteArray`
+are now generic replacements for the inherited `PyBuffer` functions, whose inheritance has been
+deprecated.
+
 - Removed API deprecated in Nerodia for Lean 4.36.
 
 :::

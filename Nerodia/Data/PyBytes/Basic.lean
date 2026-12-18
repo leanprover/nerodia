@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mac Malone
 -/
 module
+public import Nerodia.Data.Codec
 public import Nerodia.Data.PyBytes.Type
+public import Nerodia.Data.PyStr.Type
 public import Nerodia.Control.CPyIO
 
 namespace Nerodia
@@ -128,3 +130,26 @@ Usually written as {lean}`self[i]`.
 This is equivalent to the Python expression {lit}`bytes.__getitem__(self, i)`.
 -/
 add_decl_doc get
+
+/--
+Decodes the byte data of {lean}`self` into a string.
+
+This is equivalent to the Python {lit}`bytes.decode(self, encoding, errors)`.
+-/
+@[extern "nerodia_py_bytes_decode"]
+public opaque decode (self : @& PyBytes)
+  (encoding : @& CodecEncoding) (errors : @& CodecErrors := .strict) : CPyIO PyStr
+
+/--
+Decodes the byte data of {lean}`self` as a UTF-8-encoded string.
+
+This is equivalent to {lean}`self.decode .utf8 .strict`.
+-/
+@[inline]
+public def decodeUTF8 (self : @& PyBytes) : CPyIO PyStr :=
+  self.decode .utf8 .strict
+
+@[simp, grind =]
+public theorem decodeUTF8_eq_decode {bs : PyBytes} :
+  bs.decodeUTF8 = bs.decode .utf8 .strict
+:= by rfl

@@ -196,6 +196,30 @@ This is equivalent to the Python statement {lit}`del self[key]`.
 public opaque delItem
   (self : @& PyObject) (key : @& PyObject) : CPyUnitIO
 
+/-! ## Buffers -/
+
+/--
+Returns the bytes {lean}`self` exposes through the buffer interface
+as a Lean {lean}`ByteArray`, or {lean}`none` if an exception was raised.
+
+**Safety:** Users must ensure a Python context exists and handle a raised exception.
+-/
+@[extern "nerodia_py_object_get_buffer_as_byte_array"]
+opaque getBufferAsByteArrayUnsafe (self : @& PyObject) : BaseIO (Option ByteArray)
+
+open Internal in
+/--
+Returns the bytes {lean}`self` exposes through the buffer interface
+as a Lean {lean}`ByteArray`.
+
+Raises a {lean}`PyTypeError` if {lean}`self` does not support the buffer interface.
+-/
+@[view_method]
+public opaque getBufferAsByteArray (self : @& PyObject) : PyIO ByteArray := .ofPyBaseIOUnsafe do
+  let a? ← self.getBufferAsByteArrayUnsafe
+  Runtime.hold (← Internal.getPyThreadCtxUnsafe)
+  return a?
+
 /-! ## Function Calls -/
 
 /--

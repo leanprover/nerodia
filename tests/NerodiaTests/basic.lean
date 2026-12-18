@@ -24,6 +24,8 @@ info: 3
 [119, 111, 119]
 [119, 111, 119]
 wow
+wow
+wow
 -/
 #guard_msgs in
 #eval PyIO.toIO do
@@ -31,9 +33,11 @@ wow
   IO.println bytes.size
   IO.println bytes.usize
   IO.println bytes.toByteArray
-  IO.println (← bytes.getByteArray)
+  IO.println (← bytes.getBufferAsByteArray)
   let str ← bytes.decodeUTF8
   IO.println str
+  IO.println (← PyStr.decodeUTF8 bytes)
+  IO.println (← bytes.toPyBuffer.decodeUTF8)
 
 /--
 info: ('a', 2)
@@ -80,6 +84,8 @@ info: bytearray(b'wow')
 [1, 111, 119]
 wow
 bytearray(b'\x01owwow')
+a bytes-like object is required, not 'int'
+bytearray(b'')
 -/
 #guard_msgs in
 #eval PyIO.toIO do
@@ -88,12 +94,19 @@ bytearray(b'\x01owwow')
   IO.println (← bytes.getSize)
   IO.println (← bytes.getUSize)
   IO.println (← bytes.getByteArray)
-  IO.println (← bytes.toPyBuffer.getByteArray)
+  IO.println (← bytes.getBufferAsByteArray)
   let str ← bytes.decodeUTF8
   bytes.setItem (← mkPyInt 0) (← mkPyInt 1)
   IO.println (← bytes.getByteArray)
   IO.println str
   IO.println (← (← bytes.concat (← mkPyByteArray str.toString.toUTF8)).repr)
+  try
+    discard <| (← mkPyInt 0).getBufferAsByteArray
+  catch e =>
+    IO.println (← e.str)
+  -- resizing raises if `decodeUTF8` did not release its export
+  discard <| (← bytes.getAttrByString "clear").call0
+  IO.println (← bytes.repr)
 
 /--
 info: 'a'

@@ -671,6 +671,22 @@ LEAN_EXPORT uint32_t nerodia_py_object_del_item(b_lean_obj_arg self, b_lean_obj_
   return (uint32_t)PyObject_DelItem(nerodia_to_object(self), nerodia_to_object(key));
 }
 
+/* getBufferAsByteArrayUnsafe : @& PyObject -> BaseIO (Option ByteArray) */
+LEAN_EXPORT lean_obj_res nerodia_py_object_get_buffer_as_byte_array(b_lean_obj_arg buf) {
+  // When Nerodia supports free-threading, ensure thread-safe buffer use.
+  Py_buffer view;
+  PyObject *buf_obj = nerodia_to_object(buf);
+  if (PyObject_GetBuffer(buf_obj, &view, PyBUF_SIMPLE) < 0) {
+    return lean_box(0); // Option.none
+  }
+  lean_object* ba = lean_alloc_sarray(1, view.len, view.len);
+  memcpy(lean_sarray_cptr(ba), view.buf, view.len);
+  PyBuffer_Release(&view);
+  lean_object* opt = lean_alloc_ctor(1, 1, 0);
+  lean_ctor_set(opt, 0, ba); // Option.some
+  return opt;
+}
+
 /* call0 : @& PyObject -> CPyIO PyObject */
 LEAN_EXPORT size_t nerodia_py_object_call0(b_lean_obj_arg self) {
   return (size_t)PyObject_CallNoArgs(nerodia_to_object(self));
@@ -829,8 +845,8 @@ LEAN_EXPORT size_t nerodia_decode(
     lean_string_cstr(encoding), lean_string_cstr(errors));
 }
 
-/* decode : @& PyBuffer -> @& String -> @& String -> CPyIO PyStr */
-LEAN_EXPORT size_t nerodia_py_buffer_decode(
+/* decode : @& PyObject -> @& String -> @& String -> CPyIO PyStr */
+LEAN_EXPORT size_t nerodia_py_str_decode(
   b_lean_obj_arg self, b_lean_obj_arg encoding, b_lean_obj_arg errors
 ) {
   return (size_t)PyUnicode_FromEncodedObject(nerodia_to_object(self),
@@ -881,6 +897,17 @@ LEAN_EXPORT lean_obj_res nerodia_py_bytes_to_byte_array(b_lean_obj_arg self) {
   return r;
 }
 
+/* decode : @& PyBytes -> @& String -> @& String -> CPyIO PyStr */
+LEAN_EXPORT size_t nerodia_py_bytes_decode(
+  b_lean_obj_arg self, b_lean_obj_arg encoding, b_lean_obj_arg errors
+) {
+  PyObject* o = nerodia_to_object(self);
+  // `self` must be a proper Python bytes object to avoid raising an error.
+  assert(PyBytes_Check(o));
+  return (size_t)PyUnicode_Decode(PyBytes_AsString(o), PyBytes_Size(o),
+    lean_string_cstr(encoding), lean_string_cstr(errors));
+}
+
 /** ### Byte Arrays */
 
 /* mkPyByteArray : @& ByteArray -> CPyIO PyByteArray */
@@ -915,25 +942,33 @@ LEAN_EXPORT size_t nerodia_py_byte_array_concat(b_lean_obj_arg self, b_lean_obj_
   return (size_t)PyByteArray_Concat(nerodia_to_object(self), nerodia_to_object(other));
 }
 
+/* decode : @& PyByteArray -> @& String -> @& String -> CPyIO PyStr */
+LEAN_EXPORT size_t nerodia_py_byte_array_decode(
+  b_lean_obj_arg self, b_lean_obj_arg encoding, b_lean_obj_arg errors
+) {
+  PyObject* o = nerodia_to_object(self);
+  // `self` must be a proper Python bytearray object to avoid raising an error.
+  assert(PyByteArray_Check(o));
+  // The bytearray must not be resized while it is decoded, so its buffer is
+  // exported for the duration. The slots of `bytearray` itself are used so
+  // that a subclass cannot redirect the export.
+  getbufferproc get_buffer =
+    (getbufferproc)PyType_GetSlot(&PyByteArray_Type, Py_bf_getbuffer);
+  releasebufferproc release_buffer =
+    (releasebufferproc)PyType_GetSlot(&PyByteArray_Type, Py_bf_releasebuffer);
+  Py_buffer view;
+  if (get_buffer(o, &view, PyBUF_SIMPLE) < 0) { return (size_t)NULL; }
+  PyObject* r = PyUnicode_Decode((const char *)view.buf, view.len,
+    lean_string_cstr(encoding), lean_string_cstr(errors));
+  // `PyBuffer_Release` is not used as it dispatches on the type of `self`.
+  release_buffer(o, &view);
+  Py_CLEAR(view.obj);
+  return (size_t)r;
+}
+
 /* checkBufferUnsafe : @& PyObject -> BaseIO Bool */
 LEAN_EXPORT uint8_t nerodia_py_object_check_buffer(b_lean_obj_arg o) {
   return PyObject_CheckBuffer(nerodia_to_object(o));
-}
-
-/* getByteArrayUnsafe : @& PyBuffer -> BaseIO (Option ByteArray) */
-LEAN_EXPORT lean_obj_res nerodia_py_buffer_get_byte_array(b_lean_obj_arg buf) {
-  // When Nerodia supports free-threading, ensure thread-safe buffer use.
-  Py_buffer view;
-  PyObject *buf_obj = nerodia_to_object(buf);
-  if (PyObject_GetBuffer(buf_obj, &view, PyBUF_SIMPLE) < 0) {
-    return lean_box(0); // Option.none
-  }
-  lean_object* ba = lean_alloc_sarray(1, view.len, view.len);
-  memcpy(lean_sarray_cptr(ba), view.buf, view.len);
-  PyBuffer_Release(&view);
-  lean_object* opt = lean_alloc_ctor(1, 1, 0);
-  lean_ctor_set(opt, 0, ba); // Option.some
-  return opt;
 }
 
 /** ### Tuples */

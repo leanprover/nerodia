@@ -24,6 +24,14 @@ tag := "PyStr"
 {docstring Nerodia.mkPyStr}
 {docstring Nerodia.PyStr.toString}
 
+# Decoding from bytes
+%%%
+tag := "str-decode"
+%%%
+
+{docstring Nerodia.PyStr.decode}
+{docstring Nerodia.PyStr.decodeUTF8}
+
 # Encoding to bytes
 %%%
 tag := "str-encode"

@@ -28,3 +28,5 @@ tag := "PyBytes"
 {docstring Nerodia.PyBytes.usize}
 {docstring Nerodia.PyBytes.get}
 {docstring Nerodia.PyBytes.uget}
+{docstring Nerodia.PyBytes.decode}
+{docstring Nerodia.PyBytes.decodeUTF8}
