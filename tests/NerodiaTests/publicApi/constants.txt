@@ -270,6 +270,7 @@ Nerodia.PyObject.HasTyping.union_left
 Nerodia.PyObject.HasTyping.union_right
 Nerodia.PyObject.attachType
 Nerodia.PyObject.bytes
+Nerodia.PyObject.call
 Nerodia.PyObject.call0
 Nerodia.PyObject.call1
 Nerodia.PyObject.contains
@@ -294,10 +295,12 @@ Nerodia.PyObject.ulen
 Nerodia.PyObjectView (type abbrev)
 Nerodia.PyObjectView.bytes
 Nerodia.PyObjectView.bytes_spec
+Nerodia.PyObjectView.call
 Nerodia.PyObjectView.call0
 Nerodia.PyObjectView.call0_spec
 Nerodia.PyObjectView.call1
 Nerodia.PyObjectView.call1_spec
+Nerodia.PyObjectView.call_spec
 Nerodia.PyObjectView.contains
 Nerodia.PyObjectView.contains_spec
 Nerodia.PyObjectView.delItem

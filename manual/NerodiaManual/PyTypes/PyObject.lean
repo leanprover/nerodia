@@ -54,5 +54,6 @@ tag := "PyObject"
 
 # Function Calls
 
+{docstring Nerodia.PyObject.call}
 {docstring Nerodia.PyObject.call0}
 {docstring Nerodia.PyObject.call1}

@@ -413,6 +413,24 @@ def mkNamespace : PyIO PyObject := do
   let none ← getPyNone
   none.setAttrByString "x" (← mkPyInt 0)
 
+/-- info: 5 -/
+#guard_msgs in
+#eval PyIO.toIO do
+  let builtins ← Nerodia.import "builtins"
+  let int ← builtins.getAttrByString "int"
+  let kwargs ← PyDict.new
+  kwargs.setDictItem (← mkPyStr "base") (← mkPyInt 2)
+  IO.println (← (← int.call (← mkPyTuple #[← mkPyStr "101"]) kwargs).repr)
+
+/-- error: TypeError: abs() takes no keyword arguments -/
+#guard_msgs in
+#eval PyIO.toIO do
+  let builtins ← Nerodia.import "builtins"
+  let abs ← builtins.getAttrByString "abs"
+  let kwargs ← PyDict.new
+  kwargs.setDictItem (← mkPyStr "x") (← mkPyInt 2)
+  IO.println (← (← abs.call (← mkPyTuple #[]) kwargs).repr)
+
 /-- info: None -/
 #guard_msgs in
 #eval PyIO.toIO do

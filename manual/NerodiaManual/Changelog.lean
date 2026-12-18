@@ -65,6 +65,8 @@ open PyList
 
 - Pure indexing (e.g., `xs[i]`) for {lean}`PyBytes` and {lean}`PyTuple`.
 
+- {lean}`PyObject.call` using a tuple and dictionary.
+
 - {lean}`PyBytes` and {lean}`PyByteArray` now have their own `decode` and `decodeUTF8`,
 which replace those inherited from {lean}`PyBuffer`.
 

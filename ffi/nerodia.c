@@ -687,6 +687,14 @@ LEAN_EXPORT lean_obj_res nerodia_py_object_get_buffer_as_byte_array(b_lean_obj_a
   return opt;
 }
 
+/* call : @& PyObject -> @& PyTuple -> @& PyDict -> CPyIO PyObject */
+LEAN_EXPORT size_t nerodia_py_object_call
+  (b_lean_obj_arg self, b_lean_obj_arg args, b_lean_obj_arg kwargs)
+{
+  return (size_t)PyObject_Call(nerodia_to_object(self),
+    nerodia_to_object(args), nerodia_to_object(kwargs));
+}
+
 /* call0 : @& PyObject -> CPyIO PyObject */
 LEAN_EXPORT size_t nerodia_py_object_call0(b_lean_obj_arg self) {
   return (size_t)PyObject_CallNoArgs(nerodia_to_object(self));

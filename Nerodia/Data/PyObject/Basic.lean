@@ -9,6 +9,8 @@ public import Nerodia.Data.PyStr.Type
 public import Nerodia.Data.PyBytes.Type
 public import Nerodia.Data.PyInt.Type
 public import Nerodia.Data.PyFloat.Type
+public import Nerodia.Data.PyTuple.Type
+public import Nerodia.Data.PyDict.Type
 public import Nerodia.Control.CPyIO
 meta import Nerodia.Internal.ViewMethod
 
@@ -221,6 +223,16 @@ public opaque getBufferAsByteArray (self : @& PyObject) : PyIO ByteArray := .ofP
   return a?
 
 /-! ## Function Calls -/
+
+/--
+Calls {lean}`self` with the positional arguments {lean}`args`
+and the keyword arguments {lean}`kwargs`.
+
+This is equivalent to the Python expression {lit}`self(*args, **kwargs)`.
+-/
+@[extern "nerodia_py_object_call", view_method]
+public opaque call
+  (self : @& PyObject) (args : @& PyTuple) (kwargs : @& PyDict) : CPyIO PyObject
 
 /--
 Calls {lean}`self` with no arguments.

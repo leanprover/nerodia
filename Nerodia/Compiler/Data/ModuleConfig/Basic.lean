@@ -100,10 +100,10 @@ module function using this calling convention.
 public def pySig (self : CallConv) : String :=
   match self.raw with
   | .varArgsNoKeywords => s!"(*args)"
-  | .varArgsWithKeywords => s!"(*args, **kwds)"
+  | .varArgsWithKeywords => s!"(*args, **kwargs)"
   | .fastCallNoKeywords => s!"(*args)"
-  | .fastCallWithKeywords => s!"(*args, **kwds)"
-  | .method => s!"(*args, **kwds)"
+  | .fastCallWithKeywords => s!"(*args, **kwargs)"
+  | .method => s!"(*args, **kwargs)"
   | .noArgs => "()"
   | .o => "(_, /)"
 
