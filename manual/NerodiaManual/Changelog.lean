@@ -56,7 +56,7 @@ shortTitle := "lean-v4.37"
 open PyList
 ```
 
-- Basic {lean}`PyDict` API.
+- Basic {lean}`PyDict` and {lean}`PyByteArray` API.
 
 - {lean}`PyEllipsis` and {lean}`PyNotImplemented` types and constants.
 

@@ -17,6 +17,7 @@ public inductive Py.Kind
 | baseException
 | str
 | bytes
+| bytearray
 | tuple
 | list
 | dict

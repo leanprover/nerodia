@@ -709,6 +709,11 @@ LEAN_EXPORT uint8_t nerodia_py_object_is_bytes_instance(b_lean_obj_arg self) {
   return PyBytes_Check(nerodia_to_object(self));
 }
 
+/* isByteArrayInstance : @& PyObject -> Bool */
+LEAN_EXPORT uint8_t nerodia_py_object_is_byte_array_instance(b_lean_obj_arg self) {
+  return PyByteArray_Check(nerodia_to_object(self));
+}
+
 /* isTupleInstance : @& PyObject -> Bool */
 LEAN_EXPORT uint8_t nerodia_py_object_is_tuple_instance(b_lean_obj_arg self) {
   return PyTuple_Check(nerodia_to_object(self));
@@ -874,6 +879,40 @@ LEAN_EXPORT lean_obj_res nerodia_py_bytes_to_byte_array(b_lean_obj_arg self) {
   lean_object* r = lean_alloc_sarray(1, sz, sz);
   memcpy(lean_sarray_cptr(r), PyBytes_AsString(o), sz);
   return r;
+}
+
+/** ### Byte Arrays */
+
+/* mkPyByteArray : @& ByteArray -> CPyIO PyByteArray */
+LEAN_EXPORT size_t nerodia_mk_py_byte_array(b_lean_obj_arg self) {
+  return (size_t)PyByteArray_FromStringAndSize(
+    (const char *)lean_sarray_cptr(self), lean_sarray_size(self));
+}
+
+/* getByteArrayUnsafe : @& PyByteArray -> BaseIO ByteArray */
+LEAN_EXPORT lean_obj_res nerodia_py_byte_array_get_byte_array(b_lean_obj_arg self) {
+  // When Nerodia supports free-threading, ensure thread-safe bytearray use.
+  PyObject* o = nerodia_to_object(self);
+  // `self` must be a proper Python bytearray object to avoid raising an error.
+  assert(PyByteArray_Check(o));
+  // The bytearray must not be mutated between here and the end of the copy.
+  Py_ssize_t sz = PyByteArray_Size(o);
+  lean_object* r = lean_alloc_sarray(1, sz, sz);
+  memcpy(lean_sarray_cptr(r), PyByteArray_AsString(o), sz);
+  return r;
+}
+
+/* getUSizeUnsafe : @& PyByteArray -> BaseIO USize */
+LEAN_EXPORT size_t nerodia_py_byte_array_get_usize(b_lean_obj_arg self) {
+  PyObject* o = nerodia_to_object(self);
+  // `self` must be a proper Python bytearray object to avoid raising an error.
+  assert(PyByteArray_Check(o));
+  return (size_t)PyByteArray_Size(o);
+}
+
+/* concat : @& PyByteArray -> @& PyByteArray -> CPyIO PyByteArray */
+LEAN_EXPORT size_t nerodia_py_byte_array_concat(b_lean_obj_arg self, b_lean_obj_arg other) {
+  return (size_t)PyByteArray_Concat(nerodia_to_object(self), nerodia_to_object(other));
 }
 
 /* checkBufferUnsafe : @& PyObject -> BaseIO Bool */

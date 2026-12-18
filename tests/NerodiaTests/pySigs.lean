@@ -196,6 +196,12 @@ open Lean Elab Command in
 /-- info: (bs: bytes, /) -> bytes -/
 #guard_msgs in #check_fn (bs : PyBytes) : PyIO PyBytes
 
+/-- info: bytearray -/
+#guard_msgs in #check_attr PyIO PyByteArray
+
+/-- info: (bs: bytearray, /) -> bytearray -/
+#guard_msgs in #check_fn (bs : PyByteArray) : PyIO PyByteArray
+
 /-- info: ModuleType -/
 #guard_msgs in #check_attr PyIO PyModule
 

@@ -16,6 +16,7 @@ public import Nerodia.Data.PyAny
 public import Nerodia.Data.PyBaseException
 public import Nerodia.Data.PyBool
 public import Nerodia.Data.PyBuffer
+public import Nerodia.Data.PyByteArray
 public import Nerodia.Data.PyBytes
 public import Nerodia.Data.PyDict
 public import Nerodia.Data.PyEllipsis

@@ -72,6 +72,30 @@ true
   IO.println bytes[2]?.isNone
 
 /--
+info: bytearray(b'wow')
+3
+3
+[119, 111, 119]
+[119, 111, 119]
+[1, 111, 119]
+wow
+bytearray(b'\x01owwow')
+-/
+#guard_msgs in
+#eval PyIO.toIO do
+  let bytes ← mkPyByteArray (.mk #[119, 111, 119])
+  IO.println (← bytes.repr)
+  IO.println (← bytes.getSize)
+  IO.println (← bytes.getUSize)
+  IO.println (← bytes.getByteArray)
+  IO.println (← bytes.toPyBuffer.getByteArray)
+  let str ← bytes.decodeUTF8
+  bytes.setItem (← mkPyInt 0) (← mkPyInt 1)
+  IO.println (← bytes.getByteArray)
+  IO.println str
+  IO.println (← (← bytes.concat (← mkPyByteArray str.toString.toUTF8)).repr)
+
+/--
 info: 'a'
 2
 2

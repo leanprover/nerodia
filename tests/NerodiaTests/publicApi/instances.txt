@@ -51,6 +51,7 @@ Nerodia.Typing.instInter
 Nerodia.Typing.instNonemptyPyBaseException
 Nerodia.Typing.instNonemptyPyBool
 Nerodia.Typing.instNonemptyPyBuffer
+Nerodia.Typing.instNonemptyPyBytearray
 Nerodia.Typing.instNonemptyPyBytes
 Nerodia.Typing.instNonemptyPyDict
 Nerodia.Typing.instNonemptyPyEofError
@@ -83,6 +84,7 @@ Nerodia.instCoeDepOptionNoneTyping
 Nerodia.instCoeDepTypingBaseExceptionTypeExpr
 Nerodia.instCoeDepTypingBoolTypeExpr
 Nerodia.instCoeDepTypingBufferTypeExpr
+Nerodia.instCoeDepTypingBytearrayTypeExpr
 Nerodia.instCoeDepTypingBytesTypeExpr
 Nerodia.instCoeDepTypingDictTypeExpr
 Nerodia.instCoeDepTypingEllipsisTypeTypeExpr
@@ -112,6 +114,7 @@ Nerodia.instDecidableEqTypeExpr.decEq
 Nerodia.instDecidablePyAny
 Nerodia.instDecidablePyBaseException
 Nerodia.instDecidablePyBool
+Nerodia.instDecidablePyBytearray
 Nerodia.instDecidablePyBytes
 Nerodia.instDecidablePyDict
 Nerodia.instDecidablePyEllipsisType
@@ -177,6 +180,7 @@ Nerodia.instPromotableRtlUnionTypingNoneOptional
 Nerodia.instPromotableT
 Nerodia.instPromotableTOfPromotableLtr
 Nerodia.instPromotableTOfPromotableRtl
+Nerodia.instToPyBufferPyByteArray
 Nerodia.instToPyBufferPyBytes
 Nerodia.instToPyPy
 Nerodia.instToPyPyOfPromotable
@@ -184,6 +188,7 @@ Nerodia.instToStringTypeExpr
 Nerodia.instToTypeExprBaseException
 Nerodia.instToTypeExprBool
 Nerodia.instToTypeExprBuffer
+Nerodia.instToTypeExprBytearray
 Nerodia.instToTypeExprBytes
 Nerodia.instToTypeExprDict
 Nerodia.instToTypeExprEllipsisType
@@ -212,6 +217,7 @@ Nerodia.instViewPyAnyPyAny
 Nerodia.instViewPyBaseExceptionPyBaseException
 Nerodia.instViewPyBoolPyBool
 Nerodia.instViewPyBufferPyBuffer
+Nerodia.instViewPyBytearrayPyByteArray
 Nerodia.instViewPyBytesPyBytes
 Nerodia.instViewPyDictPyDict
 Nerodia.instViewPyEllipsisTypePyEllipsis
