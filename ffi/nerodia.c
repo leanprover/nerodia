@@ -378,7 +378,18 @@ LEAN_EXPORT lean_obj_res nerodia_py_thread_ctx_mk_nth_arg(b_lean_obj_arg ctx, si
   return nerodia_of_object(Py_NewRef(((PyObject**)args)[i]), ctx);
 }
 
+/* releaseUnsafe : CPyBaseResult -> BaseIO Unit */
+LEAN_EXPORT lean_obj_res nerodia_cpy_base_result_release(size_t result) {
+  Py_DECREF((PyObject*)result);
+  return lean_box(0);
+}
+
 /* ### Exceptions */
+
+/* hasTypeErrorUnsafe : @& PyThreadCtx -> BaseIO Bool */
+LEAN_EXPORT uint8_t nerodia_py_thread_ctx_has_type_error(b_lean_obj_arg ctx) {
+  return (uint8_t)PyErr_ExceptionMatches(PyExc_TypeError);
+}
 
 /* clearError : @& PyThreadCtx -> BaseIO Unit */
 LEAN_EXPORT lean_obj_res nerodia_py_thread_ctx_clear_error(b_lean_obj_arg ctx) {
@@ -1120,6 +1131,11 @@ LEAN_EXPORT size_t nerodia_py_list_get_usize(b_lean_obj_arg self) {
 /* getListItem : @& PyList -> USize -> CPyIO PyObject */
 LEAN_EXPORT size_t nerodia_py_list_get_item(b_lean_obj_arg self, size_t i) {
   return (size_t)PyList_GetItemRef(nerodia_to_object(self), (Py_ssize_t)i);
+}
+
+/* setListItemUnsafe : CPyArg list -> USize -> CPyBaseResult PyObject -> CPyUnitIO */
+LEAN_EXPORT uint32_t nerodia_py_list_set_item_unsafe(size_t self, size_t i, size_t item) {
+  return (uint32_t)PyList_SetItem((PyObject*)self, (Py_ssize_t)i, (PyObject*)item);
 }
 
 /* setListItem : @& PyList -> USize -> @& PyObject -> CPyUnitIO */

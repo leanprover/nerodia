@@ -23,7 +23,7 @@ public instance : DecidablePy list := private_decl%
 @[extern "nerodia_mk_py_list"]
 public opaque mkPyList (xs : @& Array PyObject) : CPyIO PyList
 
-namespace PyList
+namespace Internal.Nerodia.PyList
 
 /--
 Returns a new, uninitialized Python {lit}`list` of {lean}`size` items.
@@ -32,7 +32,22 @@ Returns a new, uninitialized Python {lit}`list` of {lean}`size` items.
 before exposing the list to Python code.
 -/
 @[extern "nerodia_py_list_new"]
-opaque newUnsafe (size : USize) : CPyIO PyList
+public opaque newUnsafe (size : USize) : CPyIO PyList
+
+/--
+Sets the item at {lean}`i` in the list data of {lean}`self` to {lean}`item`.
+It consumes the reference of {lean}`item`.
+
+**Safety:** Users must manually manage the references' lifetimes.
+-/
+@[extern "nerodia_py_list_set_item_unsafe"]
+public opaque setListItemUnsafe
+  (self : CPyArg list) (i : USize) (item : CPyBaseResult PyObject) : CPyUnitIO
+
+end Internal.Nerodia.PyList
+
+namespace PyList
+open Internal.Nerodia.PyList
 
 /--
 Returns a new, empty Python {lit}`list`.

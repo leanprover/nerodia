@@ -18,6 +18,15 @@ This class is used by the Nerodia compiler attribute
 
 namespace Nerodia.Internal
 
-/-- Type class used to construct a Lean object from a Python function argument. -/
+/-- Type class used to construct a Lean object from Python function arguments. -/
 public class OfPyArg (α : Type) (T : outParam Typing) where
-  ofPyArg (fn : String) (i : Nat) (arg : PyObject) : PyIO α
+  /--
+  Constructs a Lean object from {lean}`arg` described as {lean}`what`
+  (e.g., either a function argument itself or one of its subobjects).
+  -/
+  ofPyArg (what : String) (arg : PyObject) : PyIO α
+
+/-- Constructs a Lean object from a Python function argument. -/
+@[inline]
+public def ofPyFnArg [OfPyArg α T] (fn : String) (i : Nat) (arg : PyObject) : PyIO α :=
+  OfPyArg.ofPyArg s!"{fn} argument {i}" arg

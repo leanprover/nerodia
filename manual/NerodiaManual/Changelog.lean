@@ -60,6 +60,8 @@ open PyList
 
 - {lean}`PyEllipsis` and {lean}`PyNotImplemented` types and constants.
 
+- {lean}`List`, {lean}`Array`, and {lean}`Vector` {ref "type-conversions"}[type conversions].
+
 - Basic iterator API: {lean}`PyIterator`, {lean}`PyAsyncIterator`, {lean}`PyObject.iter`,
 {lean}`PyObject.aiter`, and {lean}`PyIterator.next?`.
 

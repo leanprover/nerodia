@@ -5,6 +5,7 @@ Authors: Mac Malone
 -/
 module
 import Nerodia.Data.CPtr
+public import Nerodia.Data.CPyArg
 public import Nerodia.Data.PyModule.Type
 public import Nerodia.Data.Exceptions
 public import Nerodia.Data.OfMkPy.OfPyArg
@@ -20,18 +21,7 @@ namespace Nerodia
 
 namespace Internal
 
-/-! ## CPyArg -/
-
-/--
-A raw Python function argument (a borrowed Python object reference).
-
-**Not memory safe.** The reference must not escape the function.
-This is not managed by Lean. Nerodia handles this within its API, and users are
-not expected to manage {name}`CPyArg` objects manually.
--/
-public structure CPyArg (T : Typing := .object) where
-  private ofCPtrUnsafe ::
-    private toCPtrUnsafe : Internal.CPtr (Py T)
+/-! ## Argument Handling -/
 
 /--
 Wraps a borrowed Python object reference into a memory-managed Lean object.
@@ -42,19 +32,7 @@ Wraps a borrowed Python object reference into a memory-managed Lean object.
 @[extern "nerodia_py_thread_ctx_mk_arg"]
 def PyThreadCtx.mkArgUnsafe
   (ctx : @& PyThreadCtx) (arg : CPyArg T)
-: (Py T) := Classical.choice arg.toCPtrUnsafe.nonempty
-
-/--
-A raw C pointer array of Python function arguments
-(borrowed Python object references).
-
-**Not memory safe.** The references must not escape the function.
-This is not managed by Lean. Nerodia handles this within its API, and users are
-not expected to manage {name}`CPyArgs` objects manually.
- -/
-public structure CPyArgs where
-  private ofAddrUnsafe ::
-    private addr : Addr
+: Py T := Classical.choice arg.nonemptyPy
 
 @[extern "nerodia_py_thread_ctx_mk_args"]
 opaque PyThreadCtx.mkArgsUnsafe
@@ -69,7 +47,7 @@ opaque PyThreadCtx.mkNthArgUnsafe
   [OfPyArg α T] (fn : String) (i : USize) (args : CPyArgs)
 : PyIO α := do
   let obj := ((← getPyThreadCtxUnsafe).mkNthArgUnsafe args i)
-  OfPyArg.ofPyArg fn (i.toNat+1) obj
+  ofPyFnArg fn (i.toNat+1) obj
 
 end Internal
 

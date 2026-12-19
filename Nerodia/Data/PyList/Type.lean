@@ -5,6 +5,7 @@ Authors: Mac Malone
 -/
 module
 public import Nerodia.Data.Py.Basic
+public import Nerodia.Data.Typing.Promotable
 import Nerodia.Data.Typing.KindHint
 
 namespace Nerodia
@@ -32,3 +33,21 @@ public instance : ToTypeExpr list := ⟨list⟩
 public abbrev PyList := Py list
 
 public instance : ViewPy list PyList := ⟨rfl⟩
+
+namespace Internal.Nerodia
+
+open Internal
+
+@[inline, irreducible]  -- for Nerodia compiler reduction
+public def TypeExpr.listOf (expr : TypeExpr) : TypeExpr :=
+  ⟨s!"list[{expr}]"⟩
+
+instance : NonemptyPy (list ∩ typeHint ty) :=
+  .intro (.withTypeHint ty (.ofKind .list)) <| by
+    simp [Typing.inter_iff_and, list]
+
+public def Typing.listOf (expr : TypeExpr) : Typing :=
+  list ∩ typeHint (.listOf expr)
+  deriving NonemptyPy, PromotableRtl list, PromotableRtl (typeHint (.listOf expr))
+
+public instance : ToTypeExpr (.listOf T) := ⟨.listOf T⟩

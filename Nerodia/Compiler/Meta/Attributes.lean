@@ -97,6 +97,10 @@ where go x := do
     return s!"{← go lhs} | {← go rhs}"
   else if let some x := x.app1? `Nerodia.TypeExpr.optional then
     return s!"{← go x} | None"
+  else if let some x := x.app1? `Nerodia.Internal.Nerodia.TypeExpr.listOf then
+    return s!"list[{← go x}]"
+  else if let some x := x.app1? `Nerodia.Internal.Nerodia.TypeExpr.iterableOf then
+    return s!"Iterable[{← go x}]"
   else
     let x := mkApp (mkConst `Nerodia.TypeExpr.toString) x
     withTransparency .all <| reduceEval x
@@ -140,7 +144,7 @@ def mkArgCore
 @[inline] def mkArg
   (fn : Expr) (i : Nat) (ty : Expr) (arg : Expr)
 : MetaM (Expr × Option String) := do
-  mkArgCore `Nerodia.Internal.OfPyArg.ofPyArg fn (toExpr (i+1)) ty arg
+  mkArgCore `Nerodia.Internal.ofPyFnArg fn (toExpr (i+1)) ty arg
 
 @[inline] def mkCArg
   (fn : Expr) (i : USize) (ty : Expr) (args : Expr)

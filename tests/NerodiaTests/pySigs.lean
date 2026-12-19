@@ -246,6 +246,24 @@ open Lean Elab Command in
 /-- info: (s: str | None, /) -> int | None -/
 #guard_msgs in #check_fn (s : Option String) : Option Nat
 
+/-- info: list[str] -/
+#guard_msgs in #check_attr List String
+
+/-- info: (b: Iterable[int], /) -> list[bool] -/
+#guard_msgs in #check_fn (b : List Int) : List Bool
+
+/-- info: list[str] -/
+#guard_msgs in #check_attr Array String
+
+/-- info: (b: Iterable[int], /) -> list[bool] -/
+#guard_msgs in #check_fn (b : Array Int) : Array Bool
+
+/-- info: list[str] -/
+#guard_msgs in #check_attr Vector String 0
+
+/-- info: (b: Iterable[int], /) -> list[bool] -/
+#guard_msgs in #check_fn (b : Vector Int 1) : Vector Bool 1
+
 /-- info: bool -/
 #guard_msgs in #check_attr Bool
 

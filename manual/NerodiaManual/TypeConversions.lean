@@ -10,6 +10,7 @@ import all Init.Data.Int.Basic
 import all Init.Data.SInt.Basic
 import all Init.Data.Float.Float
 import all Init.Data.Float.Float32
+import all Init.Data.Vector.Basic
 public import VersoManual
 import Nerodia.Data.PyBool.Type
 
@@ -18,7 +19,7 @@ open Verso.Genre Manual InlineLean
 
 namespace NerodiaManual
 
-variable {T : Type}
+variable {T : Type} {n : Nat}
 
 #doc (Manual) "Type Conversions" =>
 %%%
@@ -56,6 +57,16 @@ and Nerodia follows the mapping below in doing so.
 * * {lean}`Option T`
   * `T | None`
   * `T | None`
+
+* * {lean}`List T`
+  * `Iterable[T]`
+  * `list[T]`
+* * {lean}`Array T`
+  * `Iterable[T]`
+  * `list[T]`
+* * {lean}`Vector T n`
+  * `Iterable[T]`
+  * `list[T]`
 
 * * {lean}`Bool`
   * `bool`
