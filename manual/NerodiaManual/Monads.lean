@@ -4,10 +4,18 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Author: Mac Malone
 -/
 module
+import all Init.Prelude
+import all Init.System.IO
+import all Init.System.IOError
 public import VersoManual
 import all Nerodia.Control.PyIO.Basic
 import all Nerodia.Control.PyIO.ToIO
 import all Nerodia.Control.CPyIO.Basic
+import all Nerodia.Data.PyBaseException.SPrint
+import all Nerodia.Data.PyBaseException.Type
+import all Nerodia.Data.PyModule.Basic
+import all Nerodia.Data.PyObject.Basic
+import all Nerodia.Data.PyStr.Basic
 
 open Nerodia
 open Verso.Genre Manual

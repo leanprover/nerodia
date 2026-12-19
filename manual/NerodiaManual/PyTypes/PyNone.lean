@@ -5,8 +5,10 @@ Author: Mac Malone
 -/
 module
 public import VersoManual
+import all Nerodia.Control.CPyIO.Basic
 import all Nerodia.Data.PyNone.Type
 import all Nerodia.Data.PyNone.Basic
+import all Nerodia.Data.Typing.Raw
 
 open Nerodia
 open Verso.Genre Manual

@@ -5,8 +5,10 @@ Authors: Mac Malone, Claude Code
 -/
 module
 public import VersoManual
+import all Nerodia.Control.CPyIO.Basic
 import all Nerodia.Data.PyEllipsis.Type
 import all Nerodia.Data.PyEllipsis.Basic
+import all Nerodia.Data.Typing.Raw
 
 open Nerodia
 open Verso.Genre Manual

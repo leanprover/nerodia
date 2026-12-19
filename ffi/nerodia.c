@@ -756,7 +756,15 @@ LEAN_EXPORT uint8_t nerodia_py_object_is_bytes_instance(b_lean_obj_arg self) {
 
 /* isByteArrayInstance : @& PyObject -> Bool */
 LEAN_EXPORT uint8_t nerodia_py_object_is_byte_array_instance(b_lean_obj_arg self) {
-  return PyByteArray_Check(nerodia_to_object(self));
+  PyObject* o = nerodia_to_object(self);
+  if (PyByteArray_CheckExact(o)) {
+    return true;
+  }
+  // `PyByteArray_Check` walks the type's MRO, which requires the GIL.
+  py_gil_ensure();
+  uint8_t r = PyByteArray_Check(o);
+  py_gil_release();
+  return r;
 }
 
 /* isTupleInstance : @& PyObject -> Bool */

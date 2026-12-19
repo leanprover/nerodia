@@ -4,10 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Author: Mac Malone
 -/
 module
+import all Init.Prelude
+import all Init.System.IO
 public import VersoManual
+import all Nerodia.Control.PyIO.ToIO
 import all Nerodia.Data.PyStr.Type
 import all Nerodia.Data.Typing.Raw
 import all Nerodia.Data.Py.Basic
+import all Nerodia.Data.PyInt.Basic
+import all Nerodia.Data.PyStr.Basic
 meta import Nerodia
 public import Nerodia
 import NerodiaManual.Meta.Precompile

@@ -12,7 +12,7 @@ import all Init.Data.Float.Float
 import all Init.Data.Float.Float32
 import all Init.Data.Vector.Basic
 public import VersoManual
-import Nerodia.Data.PyBool.Type
+import all Nerodia.Data.PyBool.Type
 
 open Nerodia
 open Verso.Genre Manual InlineLean

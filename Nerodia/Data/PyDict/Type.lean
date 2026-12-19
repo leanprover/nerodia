@@ -13,7 +13,7 @@ open Internal in
 /--
 The Python type of mutable key-value mappings, [{lit}`dict`][1].
 
-[1]: https://docs.python.org/3/library/stdtypes.html#mapping-types-dict
+[1]: https://docs.python.org/3/library/stdtypes.html#dict
 -/
 public def Typing.dict : Typing :=
   .kind .dict

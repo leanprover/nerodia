@@ -65,7 +65,7 @@ open PyList
 - Basic iterator API: {lean}`PyIterator`, {lean}`PyAsyncIterator`, {lean}`PyObject.iter`,
 {lean}`PyObject.aiter`, and {lean}`PyIterator.next?`.
 
-- More `PyList` API: {lean}`new`, {lean}`getListItem`, {lean}`setListItem`,
+- More {lean}`PyList` API: {lean}`new`, {lean}`getListItem`, {lean}`setListItem`,
 {lean}`append`, {lean}`insert`, {lean}`sort`, and {lean}`reverse`.
 
 - Pure indexing (e.g., `xs[i]`) for {lean}`PyBytes` and {lean}`PyTuple`.
@@ -76,7 +76,7 @@ open PyList
 which replace those inherited from {lean}`PyBuffer`.
 
 - {lean}`PyStr.decode`, {lean}`PyStr.decodeUTF8`, and {lean}`PyObject.getBufferAsByteArray`
-are now generic replacements for the inherited `PyBuffer` functions, whose inheritance has been
+are now generic replacements for the inherited {lean}`PyBuffer` functions, whose inheritance has been
 deprecated.
 
 - Removed API deprecated in Nerodia for Lean 4.36.

@@ -13,7 +13,7 @@ open Internal in
 /--
 The Python type of immutable sequences, [{lit}`tuple`][1].
 
-[1]: https://docs.python.org/3/library/stdtypes.html#tuples
+[1]: https://docs.python.org/3/library/stdtypes.html#tuple
 -/
 public def Typing.tuple : Typing :=
   .kind .tuple

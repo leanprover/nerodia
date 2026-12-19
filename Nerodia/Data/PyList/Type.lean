@@ -14,7 +14,7 @@ open Internal in
 /--
 The Python type of mutable sequences, [{lit}`list`][1].
 
-[1]: https://docs.python.org/3/library/stdtypes.html#lists
+[1]: https://docs.python.org/3/library/stdtypes.html#list
 -/
 public def Typing.list : Typing :=
   .kind .list
