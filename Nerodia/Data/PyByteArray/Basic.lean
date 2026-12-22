@@ -27,13 +27,9 @@ public opaque mkPyByteArray (s : @& ByteArray) : CPyIO PyByteArray
 
 namespace PyByteArray
 
-/--
-Returns the current bytes of {lean}`self` as a Lean {lean}`ByteArray`.
-
-**Safety:** Users must ensure a Python context exists.
--/
+/-- Returns the current bytes of {lean}`self` as a Lean {lean}`ByteArray`. -/
 @[extern "nerodia_py_byte_array_get_byte_array"]
-opaque getByteArrayUnsafe (self : @& PyByteArray) : BaseIO ByteArray
+opaque getByteArrayCore (self : @& PyByteArray) : Internal.CPyCoreIO ByteArray
 
 /--
 Returns the current bytes of {lean}`self` as a Lean {lean}`ByteArray`.
@@ -42,17 +38,11 @@ This directly reads the internal storage of the {lit}`bytearray`.
 -/
 @[inline]
 public def getByteArray (self : PyByteArray) : PyBaseIO ByteArray := do
-  let bs ← self.getByteArrayUnsafe
-  Runtime.hold (← Internal.getPyThreadCtxUnsafe)
-  return bs
+  self.getByteArrayCore
 
-/--
-Returns the length of the byte data of {lean}`self` as a Lean {name}`USize`.
-
-**Safety:** Users must ensure a Python context exists.
--/
+/-- Returns the length of the byte data of {lean}`self` as a Lean {name}`USize`. -/
 @[extern "nerodia_py_byte_array_get_usize"]
-opaque getUSizeUnsafe (self : @& PyByteArray) : BaseIO USize
+opaque getUSizeCore (self : @& PyByteArray) : Internal.CPyCoreIO USize
 
 /--
 Returns the length of the byte data of {lean}`self` as a Lean {name}`USize`.
@@ -61,9 +51,7 @@ This is equivalent to the Python expression {lit}`bytearray.__len__(self)`.
 -/
 @[inline]
 public def getUSize (self : PyByteArray) : PyBaseIO USize := do
-  let n ← self.getUSizeUnsafe
-  Runtime.hold (← Internal.getPyThreadCtxUnsafe)
-  return n
+  self.getUSizeCore
 
 /--
 Returns the length of the byte data of {lean}`self` as a Lean {name}`Nat`.

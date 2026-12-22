@@ -11,13 +11,9 @@ meta import Nerodia.Internal.ViewMethod
 
 namespace Nerodia
 
-/--
-Returns whether {lean}`self` currently supports the iterator protocol.
-
-**Safety:** Users must ensure a Python context exists.
--/
+/-- Returns whether {lean}`self` currently supports the iterator protocol. -/
 @[extern "nerodia_py_object_check_iterator"]
-opaque PyObject.checkIteratorUnsafe (self : @& PyObject) : BaseIO Bool
+opaque PyObject.checkIterator (self : @& PyObject) : Internal.CPyCoreIO Bool
 
 /--
 Returns {lean}`self` as a {lean}`PyIterator` if it currently supports the
@@ -29,9 +25,7 @@ strong typing guarantees.
 -/
 @[inline, view_method]
 public def PyObject.getPyIterator? (self : PyObject) : PyBaseIO (Option PyIterator) := do
-  let ok ← self.checkIteratorUnsafe
-  Runtime.hold (← Internal.getPyThreadCtxUnsafe)
-  return if ok then some (Internal.mkPyIterator self) else none
+  return if (← self.checkIterator) then some (Internal.mkPyIterator self) else none
 
 namespace PyIterator
 
@@ -39,10 +33,10 @@ namespace PyIterator
 Returns the next item of {lean}`self`, {lit}`some none` if it is exhausted,
 or {lit}`none` if an exception was raised.
 
-**Safety:** Users must ensure a Python context exists and handle a raised exception.
+**Safety:** Users must handle a raised exception.
 -/
 @[extern "nerodia_py_iterator_next"]
-opaque nextUnsafe? (self : @& PyIterator) : BaseIO (Option (Option PyObject))
+opaque nextUnsafe? (self : @& PyIterator) : Internal.CPyCoreIO (Option (Option PyObject))
 
 open Internal in
 /--
@@ -53,6 +47,4 @@ exhaustion returns {lit}`none` instead of raising a {lit}`StopIteration`.
 -/
 @[inline]
 public def next? (self : PyIterator) : PyIO (Option PyObject) := .ofPyBaseIOUnsafe do
-  let r? ← self.nextUnsafe?
-  Runtime.hold (← getPyThreadCtxUnsafe)
-  return r?
+  self.nextUnsafe?

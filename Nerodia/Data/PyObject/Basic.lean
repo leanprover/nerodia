@@ -126,10 +126,10 @@ public opaque setAttrByString
 /--
 Returns the length of {lean}`self`, or a negative value if an exception was raised.
 
-**Safety:** Users must ensure a Python context exists and handle a raised exception.
+**Safety:** Users must handle a raised exception.
 -/
 @[extern "nerodia_py_object_len"]
-opaque lenUnsafe (self : @& PyObject) : BaseIO ISize
+opaque lenUnsafe (self : @& PyObject) : Internal.CPyCoreIO ISize
 
 open Internal in
 /--
@@ -140,7 +140,6 @@ This is equivalent to the Python expression {lit}`len(self)`.
 @[inline, view_method]
 public def ulen (self : PyObject) : PyIO USize := do
   let n ← self.lenUnsafe
-  Runtime.hold (← getPyThreadCtxUnsafe)
   if n < 0 then .failureUnsafe else return n.toUSize
 
 /--
@@ -156,10 +155,10 @@ public def len (self : PyObject) : PyIO Nat :=
 Returns {lean}`1` if {lean}`self` contains {lean}`item`, {lean}`0` if it does not,
 or a negative value if an exception was raised.
 
-**Safety:** Users must ensure a Python context exists and handle a raised exception.
+**Safety:** Users must handle a raised exception.
 -/
 @[extern "nerodia_py_object_contains"]
-opaque containsUnsafe (self : @& PyObject) (item : @& PyObject) : BaseIO Int32
+opaque containsUnsafe (self : @& PyObject) (item : @& PyObject) : Internal.CPyCoreIO Int32
 
 open Internal in
 /--
@@ -170,7 +169,6 @@ This is equivalent to the Python expression {lit}`item in self`.
 @[inline, view_method]
 public def contains (self : PyObject) (item : PyObject) : PyIO Bool := do
   let r ← self.containsUnsafe item
-  Runtime.hold (← getPyThreadCtxUnsafe)
   if r < 0 then .failureUnsafe else return r != 0
 
 /--
@@ -224,10 +222,10 @@ public opaque aiter (self : @& PyObject) : CPyIO PyAsyncIterator
 Returns the bytes {lean}`self` exposes through the buffer interface
 as a Lean {lean}`ByteArray`, or {lean}`none` if an exception was raised.
 
-**Safety:** Users must ensure a Python context exists and handle a raised exception.
+**Safety:** Users must handle a raised exception.
 -/
 @[extern "nerodia_py_object_get_buffer_as_byte_array"]
-opaque getBufferAsByteArrayUnsafe (self : @& PyObject) : BaseIO (Option ByteArray)
+opaque getBufferAsByteArrayUnsafe (self : @& PyObject) : Internal.CPyCoreIO (Option ByteArray)
 
 open Internal in
 /--
@@ -238,9 +236,7 @@ Raises a {lean}`PyTypeError` if {lean}`self` does not support the buffer interfa
 -/
 @[view_method]
 public opaque getBufferAsByteArray (self : @& PyObject) : PyIO ByteArray := .ofPyBaseIOUnsafe do
-  let a? ← self.getBufferAsByteArrayUnsafe
-  Runtime.hold (← Internal.getPyThreadCtxUnsafe)
-  return a?
+  self.getBufferAsByteArrayUnsafe
 
 /-! ## Function Calls -/
 

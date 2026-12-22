@@ -55,13 +55,9 @@ This is equivalent to the Python expression {lit}`list(dict.items(self))`.
 @[extern "nerodia_py_dict_get_items"]
 public opaque getItems (self : @& PyDict) : CPyIO PyList
 
-/--
-Returns the number of items in the dictionary data of {lean}`self` as a Lean {name}`USize`.
-
-**Safety:** Users must ensure a Python context exists.
--/
+/-- Returns the number of items in the dictionary data of {lean}`self` as a Lean {name}`USize`. -/
 @[extern "nerodia_py_dict_get_usize"]
-opaque getUSizeUnsafe (self : @& PyDict) : BaseIO USize
+opaque getUSizeCore (self : @& PyDict) : Internal.CPyCoreIO USize
 
 /--
 Returns the number of items in the dictionary data of {lean}`self` as a Lean {name}`USize`.
@@ -70,9 +66,7 @@ This is equivalent to the Python expression {lit}`dict.__len__(self)`.
 -/
 @[inline]
 public def getUSize (self : PyDict) : PyBaseIO USize := do
-  let n ← self.getUSizeUnsafe
-  Runtime.hold (← Internal.getPyThreadCtxUnsafe)
-  return n
+  self.getUSizeCore
 
 /--
 Returns the number of items in the dictionary data of {lean}`self` as a Lean {name}`Nat`.
@@ -87,11 +81,11 @@ public def getSize (self : PyDict) : PyBaseIO Nat :=
 Returns the value for {lean}`key` in the dictionary data of {lean}`self`,
 {lit}`some none` if there is none, or {lit}`none` if an exception was raised.
 
-**Safety:** Users must ensure a Python context exists and handle a raised exception.
+**Safety:** Users must handle a raised exception.
 -/
 @[extern "nerodia_py_dict_get_item"]
 opaque getDictItemUnsafe?
-  (self : @& PyDict) (key : @& PyObject) : BaseIO (Option (Option PyObject))
+  (self : @& PyDict) (key : @& PyObject) : Internal.CPyCoreIO (Option (Option PyObject))
 
 open Internal in
 /--
@@ -104,9 +98,7 @@ This directly reads the internal storage of the {lit}`dict`.
 public def getDictItem?
   (self : PyDict) (key : PyObject)
 : PyIO (Option PyObject) := .ofPyBaseIOUnsafe do
-  let r? ← self.getDictItemUnsafe? key
-  Runtime.hold (← getPyThreadCtxUnsafe)
-  return r?
+  self.getDictItemUnsafe? key
 
 /--
 Sets the value for {lean}`key` in the dictionary data of {lean}`self` to {lean}`val`.
@@ -126,13 +118,9 @@ This is equivalent to the Python expression {lit}`dict.__delitem__(self, key)`.
 @[extern "nerodia_py_dict_del_item"]
 public opaque delDictItem (self : @& PyDict) (key : @& PyObject) : CPyUnitIO
 
-/--
-Removes all items from the dictionary data of {lean}`self`.
-
-**Safety:** Users must ensure a Python context exists.
--/
+/-- Removes all items from the dictionary data of {lean}`self`. -/
 @[extern "nerodia_py_dict_clear"]
-opaque clearUnsafe (self : @& PyDict) : BaseIO Unit
+opaque clearCore (self : @& PyDict) : Internal.CPyCoreIO Unit
 
 /--
 Removes all items from the dictionary data of {lean}`self`.
@@ -141,5 +129,4 @@ This is equivalent to the Python expression {lit}`dict.clear(self)`.
 -/
 @[inline]
 public def clear (self : PyDict) : PyBaseIO Unit := do
-  self.clearUnsafe
-  Runtime.hold (← Internal.getPyThreadCtxUnsafe)
+  self.clearCore

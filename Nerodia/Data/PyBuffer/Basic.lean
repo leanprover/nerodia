@@ -13,13 +13,9 @@ meta import Nerodia.Internal.ViewMethod
 
 namespace Nerodia
 
-/--
-Returns whether {lean}`self` currently supports the buffer interface.
-
-**Safety:** Users must ensure a Python context exists.
--/
+/-- Returns whether {lean}`self` currently supports the buffer interface. -/
 @[extern "nerodia_py_object_check_buffer"]
-opaque PyObject.checkBufferUnsafe (self : @& PyObject) : BaseIO Bool
+opaque PyObject.checkBuffer (self : @& PyObject) : Internal.CPyCoreIO Bool
 
 /--
 Returns {lean}`self` as a {lean}`PyBuffer` if it currently supports the buffer
@@ -31,9 +27,7 @@ strong typing guarantees.
 -/
 @[inline, view_method]
 public def PyObject.getPyBuffer? (self : PyObject) : PyBaseIO (Option PyBuffer) := do
-  let ok ← self.checkBufferUnsafe
-  Runtime.hold (← Internal.getPyThreadCtxUnsafe)
-  return if ok then some (Internal.mkPyBuffer self) else none
+  return if (← self.checkBuffer) then some (Internal.mkPyBuffer self) else none
 
 namespace PyBuffer
 

@@ -11,13 +11,9 @@ meta import Nerodia.Internal.ViewMethod
 
 namespace Nerodia
 
-/--
-Returns whether {lean}`self` currently supports the asynchronous iterator protocol.
-
-**Safety:** Users must ensure a Python context exists.
--/
+/-- Returns whether {lean}`self` currently supports the asynchronous iterator protocol. -/
 @[extern "nerodia_py_object_check_async_iterator"]
-opaque PyObject.checkAsyncIteratorUnsafe (self : @& PyObject) : BaseIO Bool
+opaque PyObject.checkAsyncIterator (self : @& PyObject) : Internal.CPyCoreIO Bool
 
 /--
 Returns {lean}`self` as a {lean}`PyAsyncIterator` if it currently supports the
@@ -29,6 +25,4 @@ strong typing guarantees.
 -/
 @[inline, view_method]
 public def PyObject.getPyAsyncIterator? (self : PyObject) : PyBaseIO (Option PyAsyncIterator) := do
-  let ok ← self.checkAsyncIteratorUnsafe
-  Runtime.hold (← Internal.getPyThreadCtxUnsafe)
-  return if ok then some (Internal.mkPyAsyncIterator self) else none
+  return if (← self.checkAsyncIterator) then some (Internal.mkPyAsyncIterator self) else none
