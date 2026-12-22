@@ -290,7 +290,7 @@ argument of type 'int' is not a container or iterable
   catch e =>
     IO.println (← e.str)
 
-/-- info: [237, 160, 128] -/
+/-- info: b"\xed\xa0\x80" -/
 #guard_msgs in
 #eval PyIO.toIO do
   let bytes ← mkPyBytes (.mk #[0xED, 0xA0, 0x80])

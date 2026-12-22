@@ -147,12 +147,6 @@ Nerodia.PyBuffer.decodeUTF8
 Nerodia.PyBuffer.decodeUTF8_eq_decode
 Nerodia.PyBuffer.getByteArray
 Nerodia.PyBufferView (type abbrev)
-Nerodia.PyBufferView.decode (deprecated)
-Nerodia.PyBufferView.decodeUTF8 (deprecated)
-Nerodia.PyBufferView.decodeUTF8_spec (deprecated)
-Nerodia.PyBufferView.decode_spec (deprecated)
-Nerodia.PyBufferView.getByteArray (deprecated)
-Nerodia.PyBufferView.getByteArray_spec (deprecated)
 Nerodia.PyBufferView.toPyBuffer
 Nerodia.PyBufferView.toPyBuffer_eq_toPy
 Nerodia.PyByteArray (type abbrev)

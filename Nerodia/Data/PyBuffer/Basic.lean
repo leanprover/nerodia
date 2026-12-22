@@ -38,7 +38,7 @@ public def PyObject.getPyBuffer? (self : PyObject) : PyBaseIO (Option PyBuffer) 
 namespace PyBuffer
 
 /-- Returns the bytes of the buffer as a Lean {lean}`ByteArray`. -/
-@[inline, view_method deprecated PyObjectView.getBufferAsByteArray (since := "2026-12-18")]
+@[inline]
 public def getByteArray (self : PyBuffer) : PyIO ByteArray :=
   self.getBufferAsByteArray
 
@@ -47,7 +47,7 @@ Decodes a bytes-like object into a string.
 
 This is equivalent to the Python {lit}`str(self, encoding, errors)`.
 -/
-@[inline, view_method deprecated PyStr.decode (since := "2026-12-18")]
+@[inline]
 public def decode (self : PyBuffer)
   (encoding : CodecEncoding) (errors : CodecErrors := .strict) : CPyIO PyStr :=
   PyStr.decode self encoding errors
@@ -57,7 +57,7 @@ Decodes bytes as a UTF-8-encoded string.
 
 This is equivalent to {lean}`self.decode .utf8 .strict`.
 -/
-@[inline, view_method deprecated PyStr.decodeUTF8 (since := "2026-12-18")]
+@[inline]
 public def decodeUTF8 (self : PyBuffer) : CPyIO PyStr :=
   self.decode .utf8 .strict
 

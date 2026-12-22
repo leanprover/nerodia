@@ -45,6 +45,14 @@ toolchain they support. Nerodia aims to be generally forward-compatible in
 its API, and an old version of Nerodia is often compatible with multiple newer
 toolchains.
 
+# Nerodia for Lean 4.38 (in development)
+%%%
+tag := "lean-v4.38"
+shortTitle := "lean-v4.38"
+%%%
+
+- Removed API deprecated in Nerodia for Lean 4.37.
+
 # Nerodia for Lean 4.37
 %%%
 tag := "lean-v4.37"
