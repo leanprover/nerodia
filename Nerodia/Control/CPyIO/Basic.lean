@@ -13,11 +13,104 @@ public import Nerodia.Control.MonadRaise
 
 /-! # Low-level Python Monads -/
 
-namespace Nerodia
+namespace Nerodia.Internal
 
-/-! ## CPyResult -/
+/-! ## CPyEResult -/
 
-namespace Internal
+/--
+The result of a Python C API function returning a Python object.
+
+Implementation-wise, this is either {lean}`null` or a raw strong reference
+to a Python object. {lean}`null` indicates an exception of type {lean}`ε`
+has been raised.
+
+**Not memory safe.** The result's lifetime must be manually managed.
+It is not managed by Lean. Nerodia handles this within its API, and users
+are not expected to manage {name}`CPyEResult` objects manually.
+-/
+public structure CPyEResult (ε : Type) (α : Type) where
+  /--
+  Constructs a result from a raw Python object pointer
+  (or {lean}`null`), with both sharing the strong reference.
+
+  **Safety**
+  * **Correctness:** Users should ensure that an exception of type
+  {lean}`ε` is set if {lean}`null`.
+  * **Memory:** Users must ensure the pointer is a strong reference
+  and manually manage the reference's lifetime.
+  -/
+  private ofNullableCPtrUnsafe ::
+    /--
+    Returns the result's raw Python object pointer (or {lean}`null`).
+
+    **Safety**
+    * **Correctness:** Users must ensure that the set exception is eventually
+    handled if {lean}`null`.
+    * **Memory:** Users must manually manage the reference's lifetime.
+    -/
+    toNullableCPtrUnsafe : NullableCPtr α
+    isPy_of_not_isNull (h : ¬ toNullableCPtrUnsafe.IsNull) : IsPy α := by
+      infer_instance
+    nonempty_of_isNull (h : toNullableCPtrUnsafe.IsNull) : Nonempty ε := by
+      infer_instance
+    [isPyE : IsPy ε]
+    deriving DecidableEq
+
+namespace CPyEResult
+
+public abbrev IsFailure (self : CPyEResult ε α) : Prop :=
+  self.toNullableCPtrUnsafe.IsNull
+
+/--
+Constructs a {lean}`CPyEResult` indicating failure.
+
+**Safety:** Users should ensure that an exception of type {lean}`ε` is set.
+-/
+@[inline] public def failureUnsafe [IsPy ε] [Nonempty ε] : CPyEResult ε α :=
+  .ofNullableCPtrUnsafe null (by simp)
+
+public instance [IsPy ε] [Nonempty ε] : Inhabited (CPyEResult ε α) := ⟨failureUnsafe⟩
+
+/--
+Casts a {name}`CPyEResult` to a result of a different type,
+sharing the single strong reference between them.
+
+**Safety:**
+- Users must ensure the referenced object can cast to type {lean}`U`.
+- **Memory:** Users must manually manage the reference's lifetime.
+-/
+@[inline] public def castUnsafe
+  (self : CPyEResult ε (Py T))
+  (h : NonemptyPy T → NonemptyPy U := by intros; infer_instance)
+: CPyEResult ε (Py U) :=
+  have : IsPy ε := self.isPyE
+  let cptr := .ofNullableAddrUnsafe self.toNullableCPtrUnsafe.nullableAddr fun h' =>
+    h (self.toNullableCPtrUnsafe.nonempty_of_not_isNull h')
+  .ofNullableCPtrUnsafe cptr (nonempty_of_isNull := self.nonempty_of_isNull)
+
+/--
+Promotes a {name}`CPyEResult` returning a typed Python object to one returning
+its supertype, sharing the single strong reference between them.
+
+**Memory Safety:** Users must manually manage the reference's lifetime.
+-/
+@[inline] def promote [Promotable U T] (self : CPyEResult ε (Py T)) : CPyEResult ε (Py U) :=
+  self.castUnsafe fun h => ⟨Classical.choice h |>.promote⟩
+
+/--
+Casts a {name}`CPyEResult` returning anything to one returning
+a {lean}`PyObject`, sharing the single strong reference between them.
+
+**Memory Safety:** Users must manually manage the reference's lifetime.
+-/
+@[inline] def normalize (self : CPyEResult ε α) : CPyEResult ε PyObject :=
+  have : IsPy ε := self.isPyE
+  let cptr := .ofNullableAddrUnsafe self.toNullableCPtrUnsafe.nullableAddr
+  .ofNullableCPtrUnsafe cptr (nonempty_of_isNull := self.nonempty_of_isNull)
+
+end CPyEResult
+
+/-! ## CPyBaseResult -/
 
 /--
 A raw strong reference to a Python object.
@@ -26,17 +119,31 @@ A raw strong reference to a Python object.
 It is not managed by Lean. Nerodia handles this within its API, and users are
 not expected to manage {name}`CPyBaseResult` objects manually.
 -/
-public structure CPyBaseResult (α : Type) extends toCPtrUnsafe : CPtr α where
-  /--
-  Constructs a {name}`CPyBaseResult` from a raw Python object pointer,
-  with both sharing the strong reference.
+public abbrev CPyBaseResult (α : Type) := CPyEResult PyNever α
 
-  **Memory Safety:** Users must ensure the pointer is a strong reference
-  and manually manage the reference's lifetime.
-  -/
-  private ofCPtrUnsafe ::
-    [isPy : IsPy α]
-    deriving DecidableEq
+namespace CPyBaseResult
+
+theorem not_isNull (self : CPyBaseResult α) : ¬ self.toNullableCPtrUnsafe.IsNull :=
+  fun h => (self.nonempty_of_isNull h).elim PyNever.elim
+
+public theorem isPy (self : CPyBaseResult α) : IsPy α :=
+  self.isPy_of_not_isNull self.not_isNull
+
+public theorem nonempty (self : CPyBaseResult α) : Nonempty α :=
+  self.toNullableCPtrUnsafe.nonempty_of_not_isNull self.not_isNull
+
+/--
+Constructs a {name}`CPyBaseResult` from a raw Python object pointer,
+with both sharing the strong reference.
+
+**Memory Safety:** Users must ensure the pointer is a strong reference
+and manually manage the reference's lifetime.
+-/
+@[inline] def ofCPtrUnsafe [IsPy α] (cptr : CPtr α) : CPyBaseResult α :=
+  .ofNullableCPtrUnsafe cptr.toNullableCPtr (nonempty_of_isNull := cptr.not_isNull.elim)
+
+public instance [IsPy α] [Nonempty α] : Nonempty (CPyBaseResult α) :=
+  ⟨ofCPtrUnsafe Classical.ofNonempty⟩
 
 /--
 Converts the {name}`CPyBaseResult` to a raw Python object pointer,
@@ -44,12 +151,8 @@ with both sharing the strong reference.
 
 **Memory Safety:** Users must manually manage the reference's lifetime.
 -/
-add_decl_doc CPyBaseResult.toCPtrUnsafe
-
-namespace CPyBaseResult
-
-public instance [IsPy α] [Nonempty α] : Nonempty (CPyBaseResult α) :=
-  ⟨⟨Classical.ofNonempty⟩⟩
+@[inline] public def toCPtrUnsafe (self : CPyBaseResult α) : CPtr α :=
+  .ofNullableCPtr self.toNullableCPtrUnsafe self.not_isNull
 
 /--
 Constructs a {name}`CPyArg` from a {name}`CPyBaseResult`,
@@ -60,133 +163,45 @@ sharing the single strong reference between them.
 @[inline] public def toCPyArgUnsafe (self : CPyBaseResult (Py T)) : CPyArg T :=
   .ofCPtrUnsafe self.toCPtrUnsafe
 
-/--
-Promotes a {name}`CPyBaseResult` returning a typed Python object to one returning
-its supertype, sharing the single strong reference between them.
-
-**Memory Safety:** Users must manually manage the reference's lifetime.
--/
-@[inline] def promote [Promotable U T] (self : CPyBaseResult (Py T)) : CPyBaseResult (Py U) :=
-  have : Nonempty (Py U) := ⟨Classical.choice self.toCPtrUnsafe.nonempty |>.promote⟩
-  .ofCPtrUnsafe <| .ofAddrUnsafe self.toCPtrUnsafe.addr
-
-/--
-Casts a {name}`CPyBaseResult` returning anything to one returning
-a {lean}`PyObject`, sharing the single strong reference between them.
-
-**Memory Safety:** Users must manually manage the reference's lifetime.
--/
-@[inline] def normalize (self : CPyBaseResult α) : CPyBaseResult PyObject :=
-  .ofCPtrUnsafe <| .ofAddrUnsafe  self.toCPtrUnsafe.addr
-
 end CPyBaseResult
+
+/--
+Constructs a successful {lean}`CPyEResult` returning {lean}`α`,
+sharing the single strong reference between them.
+
+**Memory Safety:** Users must manually manage the reference's lifetime.
+-/
+@[inline] def CPyBaseResult.toCPyEResultUnsafe
+  [IsPy ε] (self : CPyBaseResult α)
+: CPyEResult ε α :=
+  .ofNullableCPtrUnsafe self.toNullableCPtrUnsafe
+    (fun _ => self.isPy) self.not_isNull.elim
+
+/--
+Constructs a {name}`CPyBaseResult` from a successful {name}`CPyEResult`,
+sharing the single strong reference between them.
+
+**Memory Safety:** Users must manually manage the reference's lifetime.
+-/
+@[inline] public def CPyEResult.toCPyBaseResultUnsafe
+  (self : CPyEResult ε α) (h : ¬ self.IsFailure)
+: CPyBaseResult α :=
+  have : IsPy α := self.isPy_of_not_isNull h
+  .ofCPtrUnsafe (.ofNullableCPtr self.toNullableCPtrUnsafe h)
 
 /-! ## CPyResult -/
 
 /--
 The result of a Python C API function returning a Python object.
 
-Implementation-wise, this is either {lit}`NULL` or a raw strong reference
-to a Python object. {lit}`NULL` indicates an exception has been raised.
+Implementation-wise, this is either {lean}`null` or a raw strong reference
+to a Python object. {lean}`null` indicates an exception has been raised.
 
 **Not memory safe.** The result's lifetime must be manually managed.
 It is not managed by Lean. Nerodia handles this within its API, and users are
 not expected to manage {name}`CPyResult` objects manually.
 -/
-public structure CPyResult (α : Type) extends toNullableCPtrUnsafe : NullableCPtr α where
-  /--
-  Constructs a result from a raw Python object pointer
-  (or {name}`null`), with both sharing the strong reference.
-
-  **Safety**
-  * **Correctness:** Users should ensure that an exception is set if {name}`null`.
-  * **Memory:** Users must ensure the pointer is a strong reference
-  and manually manage the reference's lifetime.
-  -/
-  private ofNullableCPtrUnsafe ::
-    isPy_of_not_isNull : ¬ toNullableCPtrUnsafe.IsNull → IsPy α
-    deriving DecidableEq
-
-namespace CPyResult
-
-/--
-Returns the result's raw Python object pointer (or {name}`null`).
-
-**Safety**
-* **Correctness:** Users must ensure that the set exception is eventually
-handled if {name}`null`.
-* **Memory:** Users must manually manage the reference's lifetime.
--/
-add_decl_doc toNullableCPtrUnsafe
-
-/--
-Constructs a successful {lean}`CPyResult` returning {lean}`o`,
-sharing the single strong reference between them.
-
-**Memory Safety:** Users must manually manage the reference's lifetime.
--/
-@[inline] def ofCPyBaseResultUnsafe (o : CPyBaseResult α) : CPyResult α :=
-  .ofNullableCPtrUnsafe o.toCPtrUnsafe fun _ => o.isPy
-
-/--
-Constructs a {lean}`CPyResult` indicating failure.
-
-**Safety:** Users should ensure that an exception is set.
--/
-@[inline] public def failureUnsafe : CPyResult α :=
-  ⟨null, by simp⟩
-
-public instance : Inhabited (CPyResult α) := ⟨failureUnsafe⟩
-
-public abbrev IsFailure (self : CPyResult α) : Prop :=
-  self.IsNull
-
-/--
-Constructs a {name}`CPyBaseResult` from a successful {name}`CPyResult`,
-sharing the single strong reference between them.
-
-**Memory Safety:** Users must manually manage the reference's lifetime.
--/
-@[inline] public def toCPyBaseResultUnsafe (self : CPyResult α) (h : ¬ self.IsFailure) : CPyBaseResult α :=
-  have : IsPy α := self.isPy_of_not_isNull h
-  .ofCPtrUnsafe (.ofNullableCPtr self.toNullableCPtrUnsafe h)
-
-/--
-Casts a {name}`CPyResult` to a result of a different type,
-sharing the single strong reference between them.
-
-**Safety:**
-- Users must ensure the referenced object can cast to type {lean}`U`.
-- **Memory:** Users must manually manage the reference's lifetime.
--/
-@[inline] public def castUnsafe
-  (self : CPyResult (Py T)) (h : NonemptyPy T → NonemptyPy U := by intros; infer_instance)
-: CPyResult (Py U) :=
-  let cptr := .ofNullableAddrUnsafe self.toNullableCPtrUnsafe.nullableAddr fun h' =>
-    h (self.toNullableCPtrUnsafe.nonempty_of_not_isNull h')
-  .ofNullableCPtrUnsafe cptr fun _ => inferInstance
-
-/--
-Promotes a {name}`CPyResult` returning a typed Python object to one returning
-its supertype, sharing the single strong reference between them.
-
-**Memory Safety:** Users must manually manage the reference's lifetime.
--/
-@[inline] def promote [Promotable U T] (self : CPyResult (Py T)) : CPyResult (Py U) :=
-  self.castUnsafe fun h => ⟨Classical.choice h |>.promote⟩
-
-/--
-Casts a {name}`CPyResult` returning anything to one returning
-a {lean}`PyObject`, sharing the single strong reference between them.
-
-**Memory Safety:** Users must manually manage the reference's lifetime.
--/
-@[inline] def normalize (self : CPyResult α) : CPyResult PyObject :=
-  let addr := self.toNullableCPtrUnsafe.nullableAddr
-  let cptr := .ofNullableAddrUnsafe  addr fun _ => inferInstance
-  .ofNullableCPtrUnsafe cptr fun _ => inferInstance
-
-end CPyResult
+public abbrev CPyResult (α : Type) := CPyEResult PyBaseException α
 
 end Internal
 
@@ -390,7 +405,7 @@ is consumed, and that it does not outlive the environment.
 
 /-- Lifts a {lean}`CPyBaseIO` action into a successful {lean}`CPyIO`. -/
 @[inline] public def toCPyIO (x : CPyBaseIO α) : CPyIO α :=
-  .ofCPyCoreIOUnsafe <| .ofCPyBaseResultUnsafe <$> x.toCPyCoreIOUnsafe
+  .ofCPyCoreIOUnsafe <| (·.toCPyEResultUnsafe) <$> x.toCPyCoreIOUnsafe
 
 public instance : MonadLift CPyBaseIO CPyIO := ⟨CPyBaseIO.toCPyIO⟩
 
@@ -741,7 +756,8 @@ namespace Internal.Nerodia
     environment is always held throughout.
     -/
     let ctx ← getPyThreadCtxUnsafe
-    return .ofCPyBaseResultUnsafe (← o.newRef.toCPyCoreIOUnsafe.runUnsafe ctx)
+    let r ← o.newRef.toCPyCoreIOUnsafe.runUnsafe ctx
+    return r.toCPyEResultUnsafe
 
 end Internal.Nerodia
 

@@ -27,7 +27,8 @@ public structure NullableCPtr (α : Type u) : Type where
   -/
   ofNullableAddrUnsafe ::
     nullableAddr : NullableAddr
-    nonempty_of_not_isNull_nullableAddr (h : ¬ nullableAddr.IsNull) : Nonempty α
+    nonempty_of_not_isNull_nullableAddr (h : ¬ nullableAddr.IsNull) : Nonempty α := by
+      infer_instance
     deriving DecidableEq
 
 namespace NullableCPtr
@@ -38,7 +39,7 @@ namespace NullableCPtr
   **Safety:** The address must be a pointer to {lean}`α`.
   -/
 @[inline] public def ofAddrUnsafe [Nonempty α] (addr : Addr) : NullableCPtr α :=
-  ofNullableAddrUnsafe addr fun _ => inferInstance
+  ofNullableAddrUnsafe addr
 
 public theorem nullableAddr_inj : nullableAddr a = nullableAddr b ↔ a = b := by
   cases a; cases b; simp
