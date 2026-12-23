@@ -81,12 +81,14 @@ public instance : MkPyResult (Py T) T where
 
 /-! ## IO -/
 
+open Internal Nerodia in
 public instance [MkCPyResult α T] : MkCPyResult (BaseIO α) T where
-  mkCPyResult x := private .ofBind x MkCPyResult.mkCPyResult
+  mkCPyResult x := private CPyEIO.ofBind x MkCPyResult.mkCPyResult
 
+open Internal Nerodia in
 public instance [MkCPyResult α T] : MkCPyResult (IO α) T where
   mkCPyResult x := private
-    .ofBind x.toBaseIO fun
+    CPyEIO.ofBind x.toBaseIO fun
     | .ok a => MkCPyResult.mkCPyResult a
     | .error e => raiseIOError e
 
@@ -132,6 +134,7 @@ public instance [OfPyArg α T] : OfPyArg (Option α) (.optional T) where
     if arg ⦂ none then return none
     else return some (← ofPyArg what arg)
 
+open Internal in
 public instance [MkCPyResult α T] : MkCPyResult (Option α) (.optional T) where
   mkCPyResult a? := private match a? with
     | none => getPyNone.toCPyIO.promote

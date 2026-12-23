@@ -5,17 +5,18 @@ Nerodia.Addr.toNullableAddr (proj)
 Nerodia.Addr.toNullableAddr_inj
 Nerodia.BaseIO.toPyBaseIO
 Nerodia.BaseIO.toPyIO
-Nerodia.CPyBaseIO (irreducible)
-Nerodia.CPyBaseIO.normalize
-Nerodia.CPyBaseIO.ofBind
+Nerodia.CPyBaseIO (type abbrev)
+Nerodia.CPyBaseIO.normalize (deprecated)
+Nerodia.CPyBaseIO.ofBind (deprecated)
 Nerodia.CPyBaseIO.promote
 Nerodia.CPyBaseIO.pure
 Nerodia.CPyBaseIO.toCPyIO
 Nerodia.CPyBaseIO.toM
 Nerodia.CPyBaseIO.toPyBaseIO
-Nerodia.CPyIO (irreducible)
-Nerodia.CPyIO.normalize
-Nerodia.CPyIO.ofBind
+Nerodia.CPyEIO (irreducible)
+Nerodia.CPyIO (type abbrev)
+Nerodia.CPyIO.normalize (deprecated)
+Nerodia.CPyIO.ofBind (deprecated)
 Nerodia.CPyIO.promote
 Nerodia.CPyIO.pure
 Nerodia.CPyIO.raise

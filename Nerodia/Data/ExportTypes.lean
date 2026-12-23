@@ -157,8 +157,9 @@ public def PyAttrInit :=
   deriving Nonempty
 
 unseal PyAttrInit in
+open Internal Nerodia in
 @[inline] public def PyAttrInit.ofCPyIO (x : CPyIO α) : PyAttrInit :=
-  x.normalize
+  CPyEIO.normalize x
 
 /-- Internal function for {lit}`@[py_module_attr]` -/
 @[inline] public def Internal.mkPyAttrInit (x : CPyIO PyObject) : PyAttrInit :=

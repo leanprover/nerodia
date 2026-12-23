@@ -52,4 +52,5 @@ but they automatically lift into their corresponding `PyIO`-style monad (i.e.,
 
 {docstring Nerodia.CPyIO}
 {docstring Nerodia.CPyBaseIO}
+{docstring Nerodia.CPyEIO}
 {docstring Nerodia.CPyUnitIO}

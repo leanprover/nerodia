@@ -37,9 +37,10 @@ object is directly available via {lean}`CPyIO`.
 public class MkCPyResult (α : Type u) (T : outParam Typing) where
   mkCPyResult : α → CPyIO (Py T)
 
+open Internal Nerodia in
 /-- Internal function for {lit}`@[py_module_fn]` and {lit}`@[py_module_attr]` -/
 @[inline] public def mkCPyResult {α} {T} [MkCPyResult α T] (a : α) : CPyIO PyObject :=
-  MkCPyResult.mkCPyResult a |>.normalize
+  CPyEIO.normalize <| MkCPyResult.mkCPyResult a
 
 /-! ## Interlink -/
 
