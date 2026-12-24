@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mac Malone
 -/
 module
+public import Nerodia.Data.IsPy
 public import Nerodia.Data.Typing.KindHint
 
 namespace Nerodia
@@ -35,6 +36,19 @@ public instance : ToTypeExpr baseException := ⟨baseException⟩
 public abbrev PyBaseException := Py baseException
 
 public instance : ViewPy baseException PyBaseException := ⟨rfl⟩
+
+/--
+{lean}`IsPyBaseException α` holds if {lean}`α` is a
+managed typed Python exception pointer.
+
+{given -show}`T : Typing`
+That is, {lean}`α` is {lean}`Py T` for some typing {lean}`T` such that
+{lean}`T ⊆ baseException`.
+-/
+public abbrev IsPyBaseException := Internal.IsPy baseException
+
+public instance [h : IsPyBaseException α] : IsPyObject α :=
+  Internal.isPy_of_isPy (h := h)
 
 /-- Shorthand for {lean}`ToPy baseException α` -/
 public abbrev ToPyBaseException := ToPy baseException

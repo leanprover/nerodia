@@ -61,7 +61,9 @@ Nerodia.CodecErrors.toString (proj)
 Nerodia.CodecErrors.xmlCharRefReplace
 Nerodia.DecidablePy (type abbrev)
 Nerodia.IO.toPyIO
-Nerodia.IsPy
+Nerodia.IsPy (deprecated)
+Nerodia.IsPyBaseException (type abbrev)
+Nerodia.IsPyObject (type abbrev)
 Nerodia.MonadPy
 Nerodia.MonadPy.getPyThreadCtxUnsafe (proj)
 Nerodia.MonadPy.mk

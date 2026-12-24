@@ -22,21 +22,6 @@ public abbrev PyObjectView (α : Type u) := α
 @[expose] -- for codegen & dot notation
 public def Py (T : Typing) := PyObjectView <| Internal.Py T
 
-/-! ## IsPy -/
-
-/--
-{lean}`IsPy α` holds if {lean}`α` is a type
-represented at runtime by a managed Python object pointer.
--/
-public class inductive IsPy : (α : Type) → Prop
-| private of_py {T} : IsPy (Py T)
-| private of_raw : IsPy Internal.Py.Raw
-
-public instance : IsPy (Py T) := .of_py
-namespace Internal
-public instance : IsPy Internal.Py.Raw := .of_raw
-end Internal
-
 /-! ## ToPy -/
 
 /--

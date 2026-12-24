@@ -6,6 +6,7 @@ Authors: Mac Malone
 module
 public import Nerodia.Data.CPtr
 public import Nerodia.Data.CPyArg
+public import Nerodia.Data.IsPy
 public import Nerodia.Data.Py.Basic
 public import Nerodia.Control.PyIO.Basic
 public import Nerodia.Data.PyBaseException.Subtypes
@@ -49,11 +50,11 @@ public structure CPyEResult (ε : Type) (α : Type) where
     * **Memory:** Users must manually manage the reference's lifetime.
     -/
     toNullableCPtrUnsafe : NullableCPtr α
-    isPy_of_not_isNull (h : ¬ toNullableCPtrUnsafe.IsNull) : IsPy α := by
+    isPyObject_of_not_isNull (h : ¬ toNullableCPtrUnsafe.IsNull) : IsPyObject α := by
       infer_instance
     nonempty_of_isNull (h : toNullableCPtrUnsafe.IsNull) : Nonempty ε := by
       infer_instance
-    [isPyE : IsPy ε]
+    [isPyBaseException : IsPyBaseException ε]
     deriving DecidableEq
 
 namespace CPyEResult
@@ -65,11 +66,14 @@ with both sharing the strong reference.
 **Memory Safety:** Users must ensure the pointer is a strong reference
 and manually manage the reference's lifetime.
 -/
-@[inline] def ofCPtrUnsafe [IsPy ε] [IsPy α] (cptr : CPtr α) : CPyEResult ε α :=
-  .ofNullableCPtrUnsafe cptr.toNullableCPtr (nonempty_of_isNull := cptr.not_isNull.elim)
+@[inline] def ofCPtrUnsafe
+  [IsPyBaseException ε] [IsPyObject α] (cptr : CPtr α)
+: CPyEResult ε α :=
+  .ofNullableCPtrUnsafe cptr.toNullableCPtr
+    (nonempty_of_isNull := cptr.not_isNull.elim)
 
-public instance [IsPy ε] [IsPy α] [Nonempty α] : Nonempty (CPyEResult ε α) :=
-  ⟨ofCPtrUnsafe Classical.ofNonempty⟩
+public instance [IsPyBaseException ε] [IsPyObject α] [Nonempty α]
+  : Nonempty (CPyEResult ε α) := ⟨ofCPtrUnsafe Classical.ofNonempty⟩
 
 public abbrev IsFailure (self : CPyEResult ε α) : Prop :=
   self.toNullableCPtrUnsafe.IsNull
@@ -79,10 +83,11 @@ Constructs a {lean}`CPyEResult` indicating failure.
 
 **Safety:** Users should ensure that an exception of type {lean}`ε` is set.
 -/
-@[inline] public def failureUnsafe [IsPy ε] [Nonempty ε] : CPyEResult ε α :=
-  .ofNullableCPtrUnsafe null (by simp)
+@[inline] public def failureUnsafe [IsPyBaseException ε] [Nonempty ε]
+  : CPyEResult ε α := .ofNullableCPtrUnsafe null (by simp)
 
-public instance [IsPy ε] [Nonempty ε] : Inhabited (CPyEResult ε α) := ⟨failureUnsafe⟩
+public instance [IsPyBaseException ε] [Nonempty ε]
+  : Inhabited (CPyEResult ε α) := ⟨failureUnsafe⟩
 
 /--
 Casts a {name}`CPyEResult` to a result of a different type,
@@ -96,7 +101,7 @@ sharing the single strong reference between them.
   (self : CPyEResult ε (Py T))
   (h : NonemptyPy T → NonemptyPy U := by intros; infer_instance)
 : CPyEResult ε (Py U) :=
-  have : IsPy ε := self.isPyE
+  have : IsPyBaseException ε := self.isPyBaseException
   let cptr := .ofNullableAddrUnsafe self.toNullableCPtrUnsafe.nullableAddr fun h' =>
     h (self.toNullableCPtrUnsafe.nonempty_of_not_isNull h')
   .ofNullableCPtrUnsafe cptr (nonempty_of_isNull := self.nonempty_of_isNull)
@@ -119,9 +124,9 @@ its supertype, sharing the single strong reference between them.
 **Memory Safety:** Users must manually manage the reference's lifetime.
 -/
 @[inline] def promoteError
-  [Promotable U T] (self : CPyEResult (Py T) α)
+  [Promotable baseException U] [Promotable U T] (self : CPyEResult (Py T) α)
 : CPyEResult (Py U) α :=
-  .ofNullableCPtrUnsafe self.toNullableCPtrUnsafe self.isPy_of_not_isNull fun h =>
+  .ofNullableCPtrUnsafe self.toNullableCPtrUnsafe self.isPyObject_of_not_isNull fun h =>
     ⟨Classical.choice (self.nonempty_of_isNull h) |>.promote⟩
 
 /--
@@ -131,7 +136,7 @@ a {lean}`PyObject`, sharing the single strong reference between them.
 **Memory Safety:** Users must manually manage the reference's lifetime.
 -/
 @[inline] def normalize (self : CPyEResult ε α) : CPyEResult ε PyObject :=
-  have : IsPy ε := self.isPyE
+  have : IsPyBaseException ε := self.isPyBaseException
   let cptr := .ofNullableAddrUnsafe self.toNullableCPtrUnsafe.nullableAddr
   .ofNullableCPtrUnsafe cptr (nonempty_of_isNull := self.nonempty_of_isNull)
 
@@ -153,8 +158,8 @@ namespace CPyBaseResult
 theorem not_isNull (self : CPyBaseResult α) : ¬ self.toNullableCPtrUnsafe.IsNull :=
   fun h => (self.nonempty_of_isNull h).elim PyNever.elim
 
-public theorem isPy (self : CPyBaseResult α) : IsPy α :=
-  self.isPy_of_not_isNull self.not_isNull
+public theorem isPyObject (self : CPyBaseResult α) : IsPyObject α :=
+  self.isPyObject_of_not_isNull self.not_isNull
 
 public theorem nonempty (self : CPyBaseResult α) : Nonempty α :=
   self.toNullableCPtrUnsafe.nonempty_of_not_isNull self.not_isNull
@@ -188,7 +193,7 @@ sharing the single strong reference between them.
 @[inline] public def CPyEResult.toCPyBaseResultUnsafe
   (self : CPyEResult ε α) (h : ¬ self.IsFailure)
 : CPyBaseResult α :=
-  have : IsPy α := self.isPy_of_not_isNull h
+  have : IsPyObject α := self.isPyObject_of_not_isNull h
   .ofCPtrUnsafe (.ofNullableCPtr self.toNullableCPtrUnsafe h)
 
 /-! ## CPyResult -/
@@ -331,18 +336,19 @@ and that it does not outlive the environment.
 public def toCPyCoreIOUnsafe (x : CPyEIO ε α) : CPyCoreIO (CPyEResult ε α) :=
   x
 
-public instance [IsPy ε] [IsPy α] [Nonempty α] : Nonempty (CPyEIO ε α) :=
-  ⟨ofCPyCoreIOUnsafe <| pure <| Classical.ofNonempty⟩
+public instance [IsPyBaseException ε] [IsPyObject α] [Nonempty α]
+  : Nonempty (CPyEIO ε α) := ⟨ofCPyCoreIOUnsafe <| pure <| Classical.ofNonempty⟩
 
 /--
 Constructs a {lean}`CPyEIO` that fails.
 
 **Safety:** Users should ensure that an exception of type {lean}`ε` is set.
 -/
-@[inline] public def failureUnsafe [IsPy ε] [Nonempty ε] : CPyEIO ε α :=
-  ofCPyCoreIOUnsafe <| pure .failureUnsafe
+@[inline] public def failureUnsafe [IsPyBaseException ε] [Nonempty ε]
+  : CPyEIO ε α := ofCPyCoreIOUnsafe <| pure .failureUnsafe
 
-public instance [IsPy ε] [Nonempty ε] : Nonempty (CPyEIO ε α) := ⟨failureUnsafe⟩
+public instance [IsPyBaseException ε] [Nonempty ε]
+  : Nonempty (CPyEIO ε α) := ⟨failureUnsafe⟩
 
 open Internal in
 /-- Constructs a {lean}`CPyEIO` using the result of {lean}`x`. -/
@@ -418,7 +424,7 @@ public abbrev CPyBaseIO := CPyEIO PyNever
 namespace CPyBaseIO
 open Internal Nerodia.CPyEIO
 
-public instance [IsPy α] [Nonempty α] : Nonempty (CPyBaseIO α) := inferInstance
+public instance [IsPyObject α] [Nonempty α] : Nonempty (CPyBaseIO α) := inferInstance
 
 /-- Constructs a {lean}`CPyBaseIO` using the result of {lean}`x`. -/
 @[inline, deprecated "Deprecated without replacement." (since := "2026-12-22")]
