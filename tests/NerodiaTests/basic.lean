@@ -386,6 +386,7 @@ open Internal Nerodia in
 #guard_msgs in
 #eval PyIO.failureUnsafe (α := Empty)
 
+set_option linter.deprecated false in
 -- Verify `CPyUnitIO.ok` error check (previously broken)
 #guard_msgs in #eval CPyUnitIO.ok.toPyIO
 

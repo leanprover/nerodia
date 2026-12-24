@@ -517,16 +517,23 @@ Runs {lean}`e` if {lean}`x` has set an exception.
   else
     Runtime.hold ctx
 
+/-- Constructs a {lean}`CPyUnitIO` that succeeds. -/
+@[inline] public def ok : CPyUnitIO :=
+  ofCPyCoreIOUnsafe <| pure 0
+
+public instance : Nonempty CPyUnitIO := ⟨ok⟩
+
 end Internal.Nerodia.CPyUnitIO
 
 namespace CPyUnitIO
 
-open Internal in
+open Internal Nerodia in
 /-- Constructs a {lean}`CPyUnitIO` that succeeds. -/
-@[inline] public def ok : CPyUnitIO :=
-  .ofCPyCoreIOUnsafe <| pure 0
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public nonrec def ok : CPyUnitIO :=
+  CPyUnitIO.ok
 
-public instance : Nonempty CPyUnitIO := ⟨ok⟩
+public instance : Nonempty CPyUnitIO := inferInstance
 
 open Internal in
 /--
@@ -541,6 +548,7 @@ end CPyUnitIO
 public instance : Coe CPyUnitIO (PyIO Unit) := ⟨CPyUnitIO.toPyIO⟩
 
 open Internal Nerodia in
+set_option linter.deprecated false in
 /--
 Runs a {lean}`PyIO` action producing nothing in {lean}`CPyUnitIO`.
 
@@ -654,24 +662,28 @@ opaque PyEnvironment.mkObjectUnsafe (env : @& PyEnvironment) (o : CPyBaseResult 
 abbrev Internal.PyThreadCtx.mkObjectUnsafe (ctx : @& PyThreadCtx) (o : CPyBaseResult α) : α :=
   Classical.choice o.nonempty
 
-namespace CPyBaseIO
-
 open Internal in
 /-- Runs the {lean}`CPyBaseIO` function in a supporting monad. -/
-@[inline] public def toM {m α}
+public def Internal.Nerodia.CPyBaseIO.toM {m α}
   [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyBaseIO α)
 : m α := do
   let ctx ← getPyThreadCtxUnsafe
   let r ← x.toCPyCoreIOUnsafe.runUnsafe ctx
   return ctx.mkObjectUnsafe r
 
+open Internal in
 /-- Lifts a {lean}`CPyBaseIO` action into {lean}`PyBaseIO`. -/
-@[inline] public def toPyBaseIO (x : CPyBaseIO α) : PyBaseIO α := do
+@[inline] public def CPyBaseIO.toPyBaseIO (x : CPyBaseIO α) : PyBaseIO α := do
   x.toM
 
-public instance : MonadLift CPyBaseIO PyBaseIO := ⟨toPyBaseIO⟩
+public instance : MonadLift CPyBaseIO PyBaseIO := ⟨CPyBaseIO.toPyBaseIO⟩
 
-end CPyBaseIO
+open Internal in
+/-- Runs the {lean}`CPyBaseIO` function in a supporting monad. -/
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public nonrec def CPyBaseIO.toM {m α}
+  [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyBaseIO α)
+: m α := x.toM
 
 open Internal in
 /--
@@ -679,17 +691,28 @@ Runs {lean}`e` if {lean}`x` has set an exception.
 
 **Safety:** {lean}`e` must handle the set exception (i.e., at least clear it).
 -/
-@[inline] public def Internal.Nerodia.CPyIO.orElseUnsafe
+@[inline] public def Internal.Nerodia.CPyEIO.orElseUnsafe'
   [Monad m] [MonadPy m] [MonadLiftT BaseIO m]
-  (x : CPyIO α) (e : m α)
+  (x : CPyEIO ε α) (e : (r : CPyEResult ε α) → r.IsFailure → m α)
 : m α := do
   let ctx ← getPyThreadCtxUnsafe
   -- Safety: `e` is expected to retain the context to handle errors
   let res ← x.toCPyCoreIOUnsafe.runUnsafe ctx
   if h : res.IsFailure then
-    e
+    e res h
   else
     return ctx.mkObjectUnsafe (res.toCPyBaseResultUnsafe h)
+
+open Internal in
+/--
+Runs {lean}`e` if {lean}`x` has set an exception.
+
+**Safety:** {lean}`e` must handle the set exception (i.e., at least clear it).
+-/
+@[inline] public def Internal.Nerodia.CPyEIO.orElseUnsafe
+  [Monad m] [MonadPy m] [MonadLiftT BaseIO m]
+  (x : CPyEIO ε α) (e : m α)
+: m α := x.orElseUnsafe' fun _ _ => e
 
 open Internal in
 /-- Returns the address of the Python object (not the Lean wrapper). -/
@@ -700,14 +723,21 @@ def PyObject.addr (self : @& PyObject) : Addr :=
 open Internal in
 /-- Returns a new strong reference to Python object's raw unmanaged C pointer. -/
 @[extern "nerodia_py_object_new_ref"]
-def Py.newRef (self : @& Py T) : CPyBaseIO (Py T) :=
+def Py.newRef [IsPyBaseException ε] (self : @& Py T) : CPyEIO ε (Py T) :=
   have : Nonempty (Py T) := ⟨self⟩
   let cptr := .ofAddrUnsafe self.toPyObject.addr
   .ofCPyCoreIOUnsafe <| pure (.ofCPtrUnsafe cptr)
 
+/-- Constructs a successful {lean}`CPyEIO` that returns {lean}`o`. -/
+@[inline] public protected def Internal.Nerodia.CPyEIO.pure
+  [IsPyBaseException ε] (o : Py T)
+: CPyEIO ε (Py T) := o.newRef
+
+open Internal Nerodia in
 /-- Constructs a {lean}`CPyBaseIO` that returns {lean}`o`. -/
-@[inline] public protected def CPyBaseIO.pure (o : Py T) : CPyBaseIO (Py T) :=
-  o.newRef
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public protected def CPyBaseIO.pure (o : Py T) : CPyBaseIO (Py T) :=
+  CPyEIO.pure o
 
 open Internal in
 /--
@@ -721,13 +751,14 @@ This creates a new temporary Python context object for the call.
   let ctx ← PyThreadCtx.get
   f (← x.runUnsafe ctx) |>.toCPyCoreIOUnsafe
 
+open Internal Nerodia in
 /--
 Runs a {lean}`PyBaseIO` action producing a Python object in {lean}`CPyBaseIO`.
 
 This creates a new temporary Python context object for the call.
 -/
 @[inline] public def PyBaseIO.toCPyBaseIO (x : PyBaseIO (Py T)) : CPyBaseIO (Py T) :=
-  x.bindCPyBaseIO CPyBaseIO.pure
+  x.bindCPyBaseIO CPyEIO.pure
 
 open Internal in
 /--
@@ -741,9 +772,11 @@ This creates a new temporary Python context object for the call.
   let ctx ← PyThreadCtx.get
   f (← x.runUnsafe ctx) |>.toCPyCoreIOUnsafe
 
+open Internal Nerodia in
 /-- Constructs a successful {lean}`CPyIO` that returns {lean}`o`. -/
-@[inline] public protected def CPyIO.pure (o : Py T) : CPyIO (Py T) :=
-  CPyBaseIO.pure o |>.toCPyIO
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public protected def CPyIO.pure (o : Py T) : CPyIO (Py T) :=
+  CPyEIO.pure o
 
 open Internal Nerodia in
 /--
@@ -751,19 +784,22 @@ Sequences a {lean}`CPyIO` action after a {lean}`PyIO` action.
 
 This creates a new temporary Python context object for the call.
 -/
-@[inline] public def PyIO.bindCPyIO (x : PyIO α) (f : α → CPyIO β) : CPyIO β := .ofCPyCoreIOUnsafe do
+@[inline] public def PyIO.bindCPyIO
+  (x : PyIO α) (f : α → CPyIO β)
+: CPyIO β := .ofCPyCoreIOUnsafe do
   let ctx ← PyThreadCtx.get
   match (← x.runUnsafe? ctx) with
   | some a => f a |>.toCPyCoreIOUnsafe
   | none => CPyEIO.failureUnsafe.toCPyCoreIOUnsafe
 
+open Internal Nerodia in
 /--
 Runs a {lean}`PyIO` action producing a Python object in {lean}`CPyIO`.
 
 This creates a new temporary Python context object for the call.
 -/
 @[inline] public def PyIO.toCPyIO (x : PyIO (Py T)) : CPyIO (Py T) :=
-  x.bindCPyIO CPyIO.pure
+  x.bindCPyIO CPyEIO.pure
 
 namespace Internal.Nerodia
 
@@ -829,6 +865,28 @@ If none, instead returns {name}`getUnsetException`.
   [Monad m] [MonadPy m] [MonadLiftT BaseIO m]
 : m PyBaseException := getCRaisedException.orElseUnsafe getUnsetException
 
+/--
+Clears the current exception and returns it.
+
+**Safety:** An exception of type {lean}`ε` must have been raised.
+-/
+@[extern "nerodia_get_raised_exception_unsafe"]
+opaque getCRaisedExceptionUnsafe [IsPyBaseException ε] [Nonempty ε]
+  : CPyBaseIO ε
+
+/--
+Clears the current exception and returns it.
+
+**Safety:** The raised exception must correspond to that of the result,
+and must not yet have been cleared.
+-/
+@[inline] nonrec def Internal.CPyEResult.getRaisedExceptionUnsafe
+  (self : CPyEResult ε α) (h : self.IsFailure)
+: CPyBaseIO ε :=
+  have : IsPyBaseException ε := self.isPyBaseException
+  have : Nonempty ε := self.nonempty_of_isNull h
+  getCRaisedExceptionUnsafe
+
 open Internal Nerodia in
 /-- Returns the currently raised exception or {name}`unsetException` if none. -/
 @[inline] protected def Internal.PyThreadCtx.getRaisedException
@@ -841,7 +899,7 @@ Sets the currently raised exception to {lean}`e`.
 **Safety:** Users must ensure the exception is handled or signaled.
 -/
 @[extern "nerodia_set_raised_exception"]
-opaque setRaisedExceptionUnsafe (e : @& PyBaseException) : Internal.CPyCoreIO Unit
+opaque setRaisedExceptionUnsafe [IsPyBaseException ε] (e : @& ε) : Internal.CPyCoreIO Unit
 
 /--
 Sets the currently raised exception to {lean}`e`, stealing its reference.
@@ -948,7 +1006,82 @@ public instance : OrElse (PyIO α) := ⟨PyIO.orElseM⟩
 
 end PyIO
 
-namespace CPyIO
+namespace Internal.Nerodia.CPyEIO
+
+open Internal
+
+set_option linter.deprecated false in
+@[inline] public def tryCatchM
+  [Monad m] [MonadLiftT BaseIO m] [MonadPy m]
+  (x : CPyEIO ε α) (f : ε → m α)
+: m α := x.orElseUnsafe' fun r h => do
+  f (← r.getRaisedExceptionUnsafe h |>.toM)
+
+/--
+Runs the {lean}`CPyEIO` function in a supporting monad.
+If a Python error occurs, it is raised via {name}`throw`.
+-/
+@[inline] public def toM {m α}
+  [Monad m] [MonadPy m]
+  [MonadExcept ε m] [MonadLiftT BaseIO m]
+  (x : CPyEIO ε α)
+: m α := x.tryCatchM throw
+
+/--
+Runs the {lean}`CPyEIO` function in a supporting monad.
+If a Python error occurs, it is set as the exception.
+-/
+@[inline] public def toExceptT
+  [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyEIO ε α)
+: ExceptT ε m α := x.toM
+
+open Internal in
+/--
+Runs the {lean}`CPyEIO` function in a supporting monad.
+If a Python error occurs, it is cleared and {name}`failure` is called.
+-/
+@[inline] public def toAlternative
+  [Monad m] [MonadPy m]
+  [Alternative m] [MonadLiftT BaseIO m]
+  (x : CPyEIO ε α)
+: m α := x.orElseUnsafe do
+  clearError
+  failure
+
+/--
+Runs the {lean}`CPyEIO` function in a supporting monad
+If a Python error occurs, it is cleared and {lean}`none` is set.
+-/
+@[inline] public def toOptionT
+  [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyEIO ε α)
+: OptionT m α := x.toAlternative
+
+/--
+Runs the {lean}`CPyEIO` function in a supporting monad.
+If a Python error occurs, it is cleared and {lean}`none` is returned.
+-/
+@[inline] public def toM?
+  [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyEIO ε α)
+: m (Option α) := x.toOptionT.run
+
+open Internal Nerodia in
+/-- Raises the exception {lean}`e`.  -/
+@[inline] public protected def raise
+  [IsPyBaseException ε] (e : ε)
+: CPyEIO ε α := .ofCPyCoreIOUnsafe do
+  setRaisedExceptionUnsafe e
+  have : Nonempty ε := ⟨e⟩
+  CPyEIO.failureUnsafe.toCPyCoreIOUnsafe
+
+end Internal.Nerodia.CPyEIO
+
+namespace Internal.Nerodia.CPyIO
+
+open Internal in
+@[inline] public protected nonrec def tryCatchM
+  [Monad m] [MonadLiftT BaseIO m] [MonadPy m]
+  (x : CPyIO α) (f : PyBaseException → m α)
+: m α := x.orElseUnsafe do f (← getRaisedException)
 
 open Internal in
 /--
@@ -959,80 +1092,149 @@ If a Python error occurs, it is raised via {name}`throw`.
   [Monad m] [MonadPy m]
   [MonadExcept PyBaseException m] [MonadLiftT BaseIO m]
   (x : CPyIO α)
-: m α := x.orElseUnsafe do throw (← getRaisedException)
+: m α := x.tryCatchM throw
 
+open Internal in
 /--
 Runs the {lean}`CPyIO` function in a supporting monad.
 If a Python error occurs, it is set as the exception.
 -/
-@[inline] public def toExceptT
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public def toExceptT
   [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyIO α)
 : ExceptT PyBaseException m α := x.toM
 
+end Internal.Nerodia.CPyIO
+
+namespace CPyIO
+
 open Internal in
-/-- Lifts the {lean}`CPyIO` function into {lean}`PyIO`, reusing its Python context. -/
-@[inline] public def toPyIO (x : CPyIO α) : PyIO α :=
-  x.orElseUnsafe .failureUnsafe
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public protected nonrec def tryCatchM
+  [Monad m] [MonadLiftT BaseIO m] [MonadPy m]
+  (x : CPyIO α) (f : PyBaseException → m α)
+: m α := x.tryCatchM f
 
-public instance : MonadLift CPyIO PyIO := ⟨toPyIO⟩
-
+open Internal in
 /--
-Runs the {lean}`CPyIO` function in {lean}`EIO`.
-
-This creates a new temporary Python context for the call.
-As such, it should only be used when a Python context is not available.
-Otherwise, run {lean}`x` via {name}`toM` or lift it into {lean}`PyIO`
-(via {lean}`toPyIO`) and run it from there.
+Runs the {lean}`CPyIO` function in a supporting monad.
+If a Python error occurs, it is raised via {name}`throw`.
 -/
-@[inline] public def toEIO (x : CPyIO α) : EIO PyBaseException α :=
-  x.toPyIO.toEIO
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public nonrec def toM {m α}
+  [Monad m] [MonadPy m]
+  [MonadExcept PyBaseException m] [MonadLiftT BaseIO m]
+  (x : CPyIO α)
+: m α := x.toM
+
+open Internal in
+/--
+Runs the {lean}`CPyIO` function in a supporting monad.
+If a Python error occurs, it is set as the exception.
+-/
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public nonrec def toExceptT
+  [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyIO α)
+: ExceptT PyBaseException m α := x.toExceptT
 
 open Internal in
 /--
 Runs the {lean}`CPyIO` function in a supporting monad.
 If a Python error occurs, it is cleared and {name}`failure` is called.
 -/
-@[inline] public def toAlternative
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public nonrec def toAlternative
   [Monad m] [MonadPy m]
   [Alternative m] [MonadLiftT BaseIO m]
   (x : CPyIO α)
-: m α := x.orElseUnsafe do
-  clearError
-  failure
+: m α := x.toAlternative
 
+open Internal in
 /--
 Runs the {lean}`CPyIO` function in a supporting monad
 If a Python error occurs, it is cleared and {lean}`none` is set.
 -/
-@[inline] public def toOptionT
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public nonrec def toOptionT
   [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyIO α)
-: OptionT m α := x.toAlternative
+: OptionT m α := x.toOptionT
 
+open Internal in
 /--
 Runs the {lean}`CPyIO` function in a supporting monad.
 If a Python error occurs, it is cleared and {lean}`none` is returned.
 -/
-@[inline] public def toM?
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public nonrec def toM?
   [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyIO α)
-: m (Option α) := x.toOptionT.run
+: m (Option α) := x.toM?
 
 open Internal Nerodia in
 /-- Raises the exception {lean}`e`.  -/
-@[inline] public protected def raise
-  (e : PyBaseException)
-: CPyIO α := .ofCPyCoreIOUnsafe do
-  setRaisedExceptionUnsafe e
-  CPyEIO.failureUnsafe.toCPyCoreIOUnsafe
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public protected def raise (e : PyBaseException) : CPyIO α :=
+  CPyEIO.raise e
 
-public instance : MonadRaise CPyIO := ⟨CPyIO.raise⟩
-
-open Internal in
-@[inline] public protected def tryCatchM
-  [Monad m] [MonadLiftT BaseIO m] [MonadPy m]
-  (x : CPyIO α) (f : PyBaseException → m α)
-: m α := x.orElseUnsafe do f (← getRaisedException)
+open Internal Nerodia in
+public instance : MonadRaise CPyIO where
+  raise := private CPyEIO.raise
 
 end CPyIO
+
+open Internal in
+/-- Lifts the {lean}`CPyIO` function into {lean}`PyIO`, reusing its Python context. -/
+@[inline] public def CPyIO.toPyIO (x : CPyIO α) : PyIO α :=
+  x.orElseUnsafe .failureUnsafe
+
+public instance : MonadLift CPyIO PyIO := ⟨CPyIO.toPyIO⟩
+
+/--
+Runs the {lean}`CPyIO` function in {lean}`EIO`.
+
+This creates a new temporary Python context for the call.
+As such, it should only be used when a Python context is not available.
+Otherwise, lift it into {lean}`PyIO` (via {lean}`toPyIO`) and run it from there.
+-/
+@[inline] public def CPyIO.toEIO (x : CPyIO α) : EIO PyBaseException α :=
+  x.toPyIO.toEIO
+
+namespace Internal.Nerodia.CPyUnitIO
+
+open Internal in
+/--
+Runs the {lean}`CPyUnitIO` function in a supporting monad.
+If a Python error occurs, it is raised via {name}`throw`.
+-/
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public def toM
+  [Monad m] [MonadPy m]
+  [MonadExcept PyBaseException m] [MonadLiftT BaseIO m]
+  (x : CPyUnitIO)
+: m PUnit := x.orElseUnsafe do throw (← getRaisedException)
+
+open Internal in
+/--
+Runs the {lean}`CPyUnitIO` function in a supporting monad.
+If a Python error occurs, it is set as the exception.
+-/
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public def toExceptT
+  [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyUnitIO)
+: ExceptT PyBaseException m PUnit := x.toM
+
+open Internal in
+/--
+Runs the {lean}`CPyUnitIO` function in a supporting monad.
+If a Python error occurs, it is cleared and {name}`failure` is called.
+-/
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public def toAlternative
+  [Monad m] [MonadPy m]
+  [Alternative m] [MonadLiftT BaseIO m]
+  (x : CPyUnitIO)
+: m PUnit := x.orElseUnsafe do clearError; failure
+
+end Internal.Nerodia.CPyUnitIO
 
 namespace CPyUnitIO
 
@@ -1041,27 +1243,29 @@ open Internal in
 Runs the {lean}`CPyUnitIO` function in a supporting monad.
 If a Python error occurs, it is raised via {name}`throw`.
 -/
-@[inline] public def toM
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public nonrec def toM
   [Monad m] [MonadPy m]
   [MonadExcept PyBaseException m] [MonadLiftT BaseIO m]
   (x : CPyUnitIO)
-: m PUnit := x.orElseUnsafe do throw (← getRaisedException)
+: m PUnit := x.toM
 
+open Internal in
 /--
 Runs the {lean}`CPyUnitIO` function in a supporting monad.
 If a Python error occurs, it is set as the exception.
 -/
-@[inline] public def toExceptT
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public nonrec def toExceptT
   [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyUnitIO)
-: ExceptT PyBaseException m PUnit := x.toM
+: ExceptT PyBaseException m PUnit := x.toExceptT
 
 /--
 Runs the {lean}`CPyUnitIO` function in {lean}`EIO`.
 
 This creates a new temporary Python context for the call.
 As such, it should only be used when a Python context is not available.
-Otherwise, run {lean}`x` via {name}`toM` or lift it into {lean}`PyIO`
-(via {lean}`toPyIO`) and run it from there.
+Otherwise, lift it into {lean}`PyIO` (via {lean}`toPyIO`) and run it from there.
 -/
 @[inline] public def toEIO (x : CPyUnitIO) : EIO PyBaseException Unit :=
   x.toPyIO.toEIO
@@ -1071,10 +1275,11 @@ open Internal in
 Runs the {lean}`CPyUnitIO` function in a supporting monad.
 If a Python error occurs, it is cleared and {name}`failure` is called.
 -/
-@[inline] public def toAlternative
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
+public nonrec def toAlternative
   [Monad m] [MonadPy m]
   [Alternative m] [MonadLiftT BaseIO m]
   (x : CPyUnitIO)
-: m PUnit := x.orElseUnsafe do clearError; failure
+: m PUnit := x.toAlternative
 
 end CPyUnitIO

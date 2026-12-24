@@ -72,8 +72,9 @@ public instance : OfPyArg PyAsyncIterator asyncIterator where
   ofPyArg what arg := private do (← arg.getPyAsyncIterator?).getDM do
     raiseArgTypeMismatch what arg "AsyncIterator"
 
+open Internal Nerodia in
 public instance : MkCPyResult (Py T) T where
-  mkCPyResult o := private CPyBaseIO.pure o
+  mkCPyResult o := private CPyEIO.pure o
 
 open Internal Nerodia in
 public instance : MkPyResult (Py T) T where

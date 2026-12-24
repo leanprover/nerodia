@@ -9,32 +9,32 @@ Nerodia.CPyBaseIO (type abbrev)
 Nerodia.CPyBaseIO.normalize (deprecated)
 Nerodia.CPyBaseIO.ofBind (deprecated)
 Nerodia.CPyBaseIO.promote
-Nerodia.CPyBaseIO.pure
+Nerodia.CPyBaseIO.pure (deprecated)
 Nerodia.CPyBaseIO.toCPyIO
-Nerodia.CPyBaseIO.toM
+Nerodia.CPyBaseIO.toM (deprecated)
 Nerodia.CPyBaseIO.toPyBaseIO
 Nerodia.CPyEIO (irreducible)
 Nerodia.CPyIO (type abbrev)
 Nerodia.CPyIO.normalize (deprecated)
 Nerodia.CPyIO.ofBind (deprecated)
 Nerodia.CPyIO.promote
-Nerodia.CPyIO.pure
-Nerodia.CPyIO.raise
-Nerodia.CPyIO.toAlternative
+Nerodia.CPyIO.pure (deprecated)
+Nerodia.CPyIO.raise (deprecated)
+Nerodia.CPyIO.toAlternative (deprecated)
 Nerodia.CPyIO.toEIO
-Nerodia.CPyIO.toExceptT
+Nerodia.CPyIO.toExceptT (deprecated)
 Nerodia.CPyIO.toIO
-Nerodia.CPyIO.toM
-Nerodia.CPyIO.toM?
-Nerodia.CPyIO.toOptionT
+Nerodia.CPyIO.toM (deprecated)
+Nerodia.CPyIO.toM? (deprecated)
+Nerodia.CPyIO.toOptionT (deprecated)
 Nerodia.CPyIO.toPyIO
-Nerodia.CPyIO.tryCatchM
+Nerodia.CPyIO.tryCatchM (deprecated)
 Nerodia.CPyUnitIO (irreducible)
-Nerodia.CPyUnitIO.ok
-Nerodia.CPyUnitIO.toAlternative
+Nerodia.CPyUnitIO.ok (deprecated)
+Nerodia.CPyUnitIO.toAlternative (deprecated)
 Nerodia.CPyUnitIO.toEIO
-Nerodia.CPyUnitIO.toExceptT
-Nerodia.CPyUnitIO.toM
+Nerodia.CPyUnitIO.toExceptT (deprecated)
+Nerodia.CPyUnitIO.toM (deprecated)
 Nerodia.CPyUnitIO.toPyIO
 Nerodia.CodecEncoding
 Nerodia.CodecEncoding.ascii

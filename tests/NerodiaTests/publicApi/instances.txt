@@ -1,9 +1,7 @@
 Nerodia.Addr.instCoeNullableAddr
 Nerodia.Addr.instNonempty
-Nerodia.CPyBaseIO.instMonadLiftPyBaseIO
 Nerodia.CPyBaseIO.instNonemptyOfIsPyObject
 Nerodia.CPyIO.instMonadEvalIO
-Nerodia.CPyIO.instMonadLiftPyIO
 Nerodia.CPyIO.instMonadRaise
 Nerodia.CPyIO.instNonempty
 Nerodia.CPyUnitIO.instNonempty
@@ -141,6 +139,8 @@ Nerodia.instIsPyPy
 Nerodia.instMonadLiftBaseIOPyBaseIO
 Nerodia.instMonadLiftBaseIOPyIO
 Nerodia.instMonadLiftCPyBaseIOCPyIO
+Nerodia.instMonadLiftCPyBaseIOPyBaseIO
+Nerodia.instMonadLiftCPyIOPyIO
 Nerodia.instMonadLiftIOPyIO
 Nerodia.instMonadLiftPyBaseIOPyIO
 Nerodia.instMonadPyBaseIO

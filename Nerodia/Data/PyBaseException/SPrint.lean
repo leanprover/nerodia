@@ -16,6 +16,8 @@ meta import Nerodia.Internal.ViewMethod
 
 namespace Nerodia
 
+open Internal in
+set_option linter.deprecated false in
 /--
 Formats the exception as a Lean string,
 closely mirroring how Python would print it.
