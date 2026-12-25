@@ -57,7 +57,6 @@ namespace Py
 @[inline] public def toPyObject (self : Py T) : PyObject :=
   Internal.Py.mk self.raw .object
 
--- `@[ext, grind ext]` would loop as both sides are `Py`
 @[grind →] public theorem ext : toPyObject a = toPyObject b → a = b := by
   cases a <;> cases b <;> grind only [toPyObject]
 
@@ -76,10 +75,17 @@ public instance : CoeOut (Py T) PyObject := ⟨toPyObject⟩
 
 end Py
 
-@[inline] public def Internal.Py.Raw.toPyObject (self : Py.Raw) : PyObject :=
+namespace Internal
+
+-- `@[ext]` loops as both sides are `Py`
+attribute [scoped ext] Py.ext
+-- `@[grind ext]` does not loop, but requires `@[ext]` in scope
+attribute [grind ext] Py.ext
+
+@[inline] public def Py.Raw.toPyObject (self : Py.Raw) : PyObject :=
   Internal.Py.mk self .object
 
-namespace Internal.Nerodia.PyObject
+namespace Nerodia.PyObject
 
 open Internal
 

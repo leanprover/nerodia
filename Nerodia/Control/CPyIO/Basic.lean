@@ -7,7 +7,7 @@ module
 public import Nerodia.Data.CPtr
 public import Nerodia.Data.CPyArg
 public import Nerodia.Data.IsPy
-public import Nerodia.Data.Py.Basic
+public import Nerodia.Data.PyEq
 public import Nerodia.Control.PyIO.Basic
 public import Nerodia.Data.PyBaseException.Subtypes
 public import Nerodia.Control.MonadRaise
@@ -357,11 +357,21 @@ open Internal in
 
 open Internal in
 /--
-Casts a {lean}`CPyEIO` returning a
-typed Python object to one returning its supertype.
+Casts a {lean}`CPyEIO` returning a typed Python object
+to one returning its supertype.
 -/
-@[inline] public def promote [Promotable U T] (x : CPyEIO ε (Py T)) : CPyEIO ε (Py U) :=
-  ofCPyCoreIOUnsafe <| (·.promote) <$> x.toCPyCoreIOUnsafe
+@[inline] public def promote
+  [Promotable U T] (x : CPyEIO ε (Py T))
+: CPyEIO ε (Py U) := ofCPyCoreIOUnsafe <| (·.promote) <$> x.toCPyCoreIOUnsafe
+
+open Internal in
+/--
+Casts a {lean}`CPyEIO` raising a typed Python object
+to one raising its supertype.
+-/
+@[inline] public def promoteError
+  [Promotable baseException U] [Promotable U T] (x : CPyEIO (Py T) α)
+: CPyEIO (Py U) α := ofCPyCoreIOUnsafe <| (·.promoteError) <$> x.toCPyCoreIOUnsafe
 
 open Internal in
 /--
@@ -664,7 +674,7 @@ abbrev Internal.PyThreadCtx.mkObjectUnsafe (ctx : @& PyThreadCtx) (o : CPyBaseRe
 
 open Internal in
 /-- Runs the {lean}`CPyBaseIO` function in a supporting monad. -/
-public def Internal.Nerodia.CPyBaseIO.toM {m α}
+@[inline] public def Internal.Nerodia.CPyBaseIO.toM
   [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyBaseIO α)
 : m α := do
   let ctx ← getPyThreadCtxUnsafe
@@ -681,7 +691,7 @@ public instance : MonadLift CPyBaseIO PyBaseIO := ⟨CPyBaseIO.toPyBaseIO⟩
 open Internal in
 /-- Runs the {lean}`CPyBaseIO` function in a supporting monad. -/
 @[inline, deprecated "Deprecated without replacement." (since := "2026-12-24")]
-public nonrec def CPyBaseIO.toM {m α}
+public nonrec def CPyBaseIO.toM
   [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyBaseIO α)
 : m α := x.toM
 
@@ -723,15 +733,21 @@ def PyObject.addr (self : @& PyObject) : Addr :=
 open Internal in
 /-- Returns a new strong reference to Python object's raw unmanaged C pointer. -/
 @[extern "nerodia_py_object_new_ref"]
-def Py.newRef [IsPyBaseException ε] (self : @& Py T) : CPyEIO ε (Py T) :=
-  have : Nonempty (Py T) := ⟨self⟩
+def Py.newRef [IsPyBaseException ε] (self : @& Py T) : CPyEIO ε (PyEq self) :=
   let cptr := .ofAddrUnsafe self.toPyObject.addr
   .ofCPyCoreIOUnsafe <| pure (.ofCPtrUnsafe cptr)
 
+open Internal in
+/-- Constructs a successful {lean}`CPyEIO` that returns {lean}`o`. -/
+@[inline] public def Internal.Nerodia.CPyEIO.pure'
+  [IsPyBaseException ε] (o : Py T)
+: CPyEIO ε (PyEq o) := o.newRef
+
+open Internal in
 /-- Constructs a successful {lean}`CPyEIO` that returns {lean}`o`. -/
 @[inline] public protected def Internal.Nerodia.CPyEIO.pure
   [IsPyBaseException ε] (o : Py T)
-: CPyEIO ε (Py T) := o.newRef
+: CPyEIO ε (Py T) := pure' o |>.promote
 
 open Internal Nerodia in
 /-- Constructs a {lean}`CPyBaseIO` that returns {lean}`o`. -/
@@ -822,7 +838,7 @@ open Internal in
     -/
     let ctx ← getPyThreadCtxUnsafe
     let r ← o.newRef.toCPyCoreIOUnsafe.runUnsafe ctx
-    return r.promoteError
+    return r.promote.promoteError
 
 end Internal.Nerodia
 
@@ -1066,12 +1082,18 @@ If a Python error occurs, it is cleared and {lean}`none` is returned.
 
 open Internal Nerodia in
 /-- Raises the exception {lean}`e`.  -/
-@[inline] public protected def raise
-  [IsPyBaseException ε] (e : ε)
-: CPyEIO ε α := .ofCPyCoreIOUnsafe do
+@[inline] public def raise'
+  [Promotable baseException T] (e : Py T)
+: CPyEIO (PyEq e) α := .ofCPyCoreIOUnsafe do
   setRaisedExceptionUnsafe e
-  have : Nonempty ε := ⟨e⟩
+  have : PromotableB baseException T := ⟨Promotable.infer⟩
   CPyEIO.failureUnsafe.toCPyCoreIOUnsafe
+
+open Internal Nerodia in
+/-- Raises the exception {lean}`e`.  -/
+@[inline] public protected def raise
+  [Promotable baseException T] (e : Py T)
+: CPyEIO (Py T) α := raise' e |>.promoteError
 
 end Internal.Nerodia.CPyEIO
 

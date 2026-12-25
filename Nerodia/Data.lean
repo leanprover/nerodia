@@ -21,6 +21,7 @@ public import Nerodia.Data.PyByteArray
 public import Nerodia.Data.PyBytes
 public import Nerodia.Data.PyDict
 public import Nerodia.Data.PyEllipsis
+public import Nerodia.Data.PyEq
 public import Nerodia.Data.PyFloat
 public import Nerodia.Data.PyInt
 public import Nerodia.Data.PyIterator

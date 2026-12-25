@@ -196,6 +196,8 @@ Nerodia.PyEnvironment.getOrInit
 Nerodia.PyEnvironment.none
 Nerodia.PyEnvironment.notImplemented
 Nerodia.PyEnvironment.true
+Nerodia.PyEq (type abbrev)
+Nerodia.PyEq.toPyObject_eq
 Nerodia.PyException (type abbrev)
 Nerodia.PyFalse (type abbrev)
 Nerodia.PyFloat (type abbrev)
@@ -451,6 +453,8 @@ Nerodia.Typing.bytes
 Nerodia.Typing.dict
 Nerodia.Typing.ellipsisType
 Nerodia.Typing.eofError
+Nerodia.Typing.eq
+Nerodia.Typing.eq_iff
 Nerodia.Typing.exception
 Nerodia.Typing.ext
 Nerodia.Typing.ext_iff

@@ -118,6 +118,8 @@ lean_lib Nerodia.Internal where
 lean_lib Nerodia.Compiler where
   defaultFacets := #[LeanLib.staticFacet, LeanLib.sharedFacet]
 
+lean_lib Nerodia.Test.WP
+
 -- Deliberately orphaned.
 -- Its initializer creates a persistent Python environment.
 lean_lib Nerodia.Test.Pure where

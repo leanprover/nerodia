@@ -154,6 +154,7 @@ Nerodia.instNonemptyPyAny
 Nerodia.instNonemptyPyAttrInit
 Nerodia.instNonemptyPyEllipsisType
 Nerodia.instNonemptyPyEnvironment
+Nerodia.instNonemptyPyEq
 Nerodia.instNonemptyPyFalse
 Nerodia.instNonemptyPyIO
 Nerodia.instNonemptyPyNone
@@ -178,6 +179,7 @@ Nerodia.instPromotableLtrUnionTyping_1
 Nerodia.instPromotableNever
 Nerodia.instPromotableObject
 Nerodia.instPromotableOfPromotableT
+Nerodia.instPromotableRtlEqToPyObject
 Nerodia.instPromotableRtlInterTyping
 Nerodia.instPromotableRtlInterTyping_1
 Nerodia.instPromotableRtlOfPromotableB
