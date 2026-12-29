@@ -150,6 +150,8 @@ Nerodia.instMonadPyIO
 Nerodia.instMonadPyOfMonadLift
 Nerodia.instMonadPyPyBaseIO
 Nerodia.instMonadPyPyIO
+Nerodia.instNonemptyCPyEIOOfIsPyBaseException
+Nerodia.instNonemptyCPyEIOOfIsPyBaseExceptionOfIsPyObject
 Nerodia.instNonemptyPyAny
 Nerodia.instNonemptyPyAttrInit
 Nerodia.instNonemptyPyEllipsisType

@@ -32,6 +32,8 @@ open Internal in
 public protected nonrec def PyEnvironment.none (env : @& PyEnvironment) : PyNone :=
   env.noneCore
 
+open Internal Nerodia in
+set_option linter.deprecated false in
 /-- Returns the {lit}`None` constant of the Python environment. -/
 @[extern "nerodia_get_py_none"]
 public def getPyNone : CPyBaseIO PyNone :=

@@ -84,20 +84,22 @@ public instance : MkPyResult (Py T) T where
 
 open Internal Nerodia in
 public instance [MkCPyResult α T] : MkCPyResult (BaseIO α) T where
-  mkCPyResult x := private CPyEIO.ofBind x MkCPyResult.mkCPyResult
+  mkCPyResult x := private CPyEResultT.ofBind x MkCPyResult.mkCPyResult
 
 open Internal Nerodia in
 public instance [MkCPyResult α T] : MkCPyResult (IO α) T where
   mkCPyResult x := private
-    CPyEIO.ofBind x.toBaseIO fun
+    CPyEResultT.ofBind x.toBaseIO fun
     | .ok a => MkCPyResult.mkCPyResult a
     | .error e => raiseIOError e
 
+open Internal in
 public instance [MkCPyResult α T] : MkCPyResult (PyBaseIO α) T where
-  mkCPyResult x := private x.bindCPyIO MkCPyResult.mkCPyResult
+  mkCPyResult x := private x.bindCPyEIO MkCPyResult.mkCPyResult
 
+open Internal in
 public instance [MkCPyResult α T] : MkCPyResult (PyIO α) T where
-  mkCPyResult x := private x.bindCPyIO MkCPyResult.mkCPyResult
+  mkCPyResult x := private x.bindCPyEIOUnsafe MkCPyResult.mkCPyResult
 
 open Nerodia in
 public instance [MkPyResult α T] : MkPyResult (BaseIO α) T where
@@ -225,15 +227,15 @@ public instance [OfPyArg α T] [ToTypeExpr T] : OfPyArg (Vector α n) (.iterable
 
 open Internal Nerodia in
 public instance [MkPyResult α T] [ToTypeExpr T] : MkPyResult (List α) (.listOf T.toTypeExpr) where
-  mkPyResult as := private .ofPyBaseIOUnsafe do
+  mkPyResult as := private .ofMUnsafe do
     let ctx ← getPyThreadCtxUnsafe
-    let result ← PyList.newUnsafe as.length.toUSize |>.toCPyCoreIOUnsafe.runUnsafe ctx
+    let result ← PyList.newUnsafe as.length.toUSize |>.toMUnsafe.runUnsafe ctx
     if h : ¬ result.IsFailure then
       let listRef := result.toCPyBaseResultUnsafe h
       let list := listRef.toCPyArgUnsafe
       let mut i := 0
       for a in as do
-        let result ← mkPyResult a |>.toPyBaseIOUnsafe
+        let result ← mkPyResult a |>.toMUnsafe
         if h : result.IsFailure then
           listRef.releaseUnsafe
           return .failureUnsafe
@@ -248,16 +250,16 @@ public instance [MkPyResult α T] [ToTypeExpr T] : MkPyResult (List α) (.listOf
 open Internal Nerodia in
 def mkPyListOfArray
   [MkPyResult α T] [ToTypeExpr T] (as : Array α)
-: PyCResultIO (Py (.listOf T.toTypeExpr)) := .ofPyBaseIOUnsafe do
+: PyCResultIO (Py (.listOf T.toTypeExpr)) := .ofMUnsafe do
   let ctx ← getPyThreadCtxUnsafe
-  let result ← PyList.newUnsafe as.usize |>.toCPyCoreIOUnsafe.runUnsafe ctx
+  let result ← PyList.newUnsafe as.usize |>.toMUnsafe.runUnsafe ctx
   if h : ¬ result.IsFailure then
     let listRef := result.toCPyBaseResultUnsafe h
     let list := listRef.toCPyArgUnsafe
     for h : i in 0...<as.usize do
       let a := as.uget i <| Nat.lt_of_lt_of_le
         (Std.Rco.mem_iff.mp h |>.2) (by simp [Nat.mod_le])
-      let result ← mkPyResult a |>.toPyBaseIOUnsafe
+      let result ← mkPyResult a |>.toMUnsafe
       if h : result.IsFailure then
         listRef.releaseUnsafe
         return .failureUnsafe

@@ -62,7 +62,9 @@ open Internal (getPyThreadCtxUnsafe CPyArg CPyArgs)
 public def PyMethNoArgs :=
   (self : CPyArg) → Null → CPyIO PyObject
 
+open Nerodia in
 unseal PyMethNoArgs in
+set_option linter.deprecated false in
 @[inline] public def PyMethNoArgs.ofPyIO
   (x : (self : PyObject) → PyIO PyObject)
 : PyMethNoArgs := fun self _ => CPyIO.promote <| PyIO.toCPyIO do
@@ -83,7 +85,9 @@ unseal PyMethNoArgs in
 public def PyMethFastCall :=
   (self : CPyArg) → (args : CPyArgs) → (nargs : USize) → CPyIO PyObject
 
+open Nerodia in
 unseal PyMethFastCall in
+set_option linter.deprecated false in
 @[inline] public def PyMethFastCall.ofPyIO
   (x : (self : PyObject) → (args : Array PyObject) → PyIO PyObject)
 : PyMethFastCall := fun self args nargs => CPyIO.promote <| PyIO.toCPyIO do
@@ -114,7 +118,9 @@ unseal PyMethFastCall in
 public def PyMethO :=
   (self : CPyArg) → (arg : CPyArg) → CPyIO PyObject
 
+open Nerodia in
 unseal PyMethO in
+set_option linter.deprecated false in
 @[inline] public def PyMethO.ofPyIO
   (x : (self : PyObject) → (arg : PyObject) → PyIO PyObject)
 : PyMethO := fun self arg => CPyIO.promote <| PyIO.toCPyIO do
@@ -139,7 +145,9 @@ open Internal Nerodia in
 public def PyModuleInit :=
   (mod : CPyArg moduleType) → CPyUnitIO
 
+open Nerodia in
 unseal PyModuleInit in
+set_option linter.deprecated false in
 @[inline] public def PyModuleInit.ofPyIO
   (x : PyModule → PyIO Unit)
 : PyModuleInit := fun mod => PyIO.toCPyUnitIO do
@@ -159,7 +167,7 @@ public def PyAttrInit :=
 unseal PyAttrInit in
 open Internal Nerodia in
 @[inline] public def PyAttrInit.ofCPyIO (x : CPyIO α) : PyAttrInit :=
-  CPyEIO.normalize x
+  CPyEResultT.normalize x
 
 /-- Internal function for {lit}`@[py_module_attr]` -/
 @[inline] public def Internal.mkPyAttrInit (x : CPyIO PyObject) : PyAttrInit :=

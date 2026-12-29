@@ -29,6 +29,8 @@ open Internal in
 public protected def PyEnvironment.true (env : @& PyEnvironment) : PyTrue :=
   env.trueCore
 
+open Internal Nerodia in
+set_option linter.deprecated false in
 /-- Returns the {lit}`True` constant of the Python environment. -/
 @[extern "nerodia_get_py_true"]
 public def getPyTrue : CPyBaseIO PyTrue :=
@@ -51,6 +53,8 @@ open Internal in
 public protected def PyEnvironment.false (env : @& PyEnvironment) : PyFalse :=
   env.falseCore
 
+open Internal Nerodia in
+set_option linter.deprecated false in
 /-- Returns the {lit}`False` constant of the Python environment. -/
 @[extern "nerodia_get_py_false"]
 public def getPyFalse : CPyBaseIO PyFalse :=

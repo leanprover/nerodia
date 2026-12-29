@@ -13,7 +13,8 @@ Nerodia.CPyBaseIO.pure (deprecated)
 Nerodia.CPyBaseIO.toCPyIO
 Nerodia.CPyBaseIO.toM (deprecated)
 Nerodia.CPyBaseIO.toPyBaseIO
-Nerodia.CPyEIO (irreducible)
+Nerodia.CPyEIO (type abbrev)
+Nerodia.CPyEResultT (irreducible)
 Nerodia.CPyIO (type abbrev)
 Nerodia.CPyIO.normalize (deprecated)
 Nerodia.CPyIO.ofBind (deprecated)
@@ -130,11 +131,11 @@ Nerodia.PyBaseExceptionView.sprint_spec
 Nerodia.PyBaseExceptionView.toPyBaseException
 Nerodia.PyBaseExceptionView.toPyBaseException_eq_toPy
 Nerodia.PyBaseIO (irreducible)
-Nerodia.PyBaseIO.bindCPyBaseIO
-Nerodia.PyBaseIO.bindCPyIO
+Nerodia.PyBaseIO.bindCPyBaseIO (deprecated)
+Nerodia.PyBaseIO.bindCPyIO (deprecated)
 Nerodia.PyBaseIO.run
 Nerodia.PyBaseIO.toBaseIO
-Nerodia.PyBaseIO.toCPyBaseIO
+Nerodia.PyBaseIO.toCPyBaseIO (deprecated)
 Nerodia.PyBaseIO.toM
 Nerodia.PyBaseIO.toPyIO
 Nerodia.PyBool (type abbrev)
@@ -205,11 +206,11 @@ Nerodia.PyFloat.toFloat
 Nerodia.PyFloat.toFloat32
 Nerodia.PyFloat.toString
 Nerodia.PyIO (irreducible)
-Nerodia.PyIO.bindCPyIO
+Nerodia.PyIO.bindCPyIO (deprecated)
 Nerodia.PyIO.orElseM
 Nerodia.PyIO.raise
-Nerodia.PyIO.toCPyIO
-Nerodia.PyIO.toCPyUnitIO
+Nerodia.PyIO.toCPyIO (deprecated)
+Nerodia.PyIO.toCPyUnitIO (deprecated)
 Nerodia.PyIO.toEIO
 Nerodia.PyIO.toIO
 Nerodia.PyIO.tryCatchM

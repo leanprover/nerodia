@@ -24,6 +24,7 @@ namespace Nerodia.Internal
 public class MkPyResult (α : Type u) (T : outParam Typing) where
   mkPyResult : α → PyCResultIO (Py T)
 
+open Internal in
 /-- Internal function for {lit}`@[py_module_fn]` -/
 @[inline] public def mkPyResult {α} {T} [MkPyResult α T] (a : α) : PyCResultIO PyObject :=
   MkPyResult.mkPyResult a |>.normalize
@@ -40,7 +41,7 @@ public class MkCPyResult (α : Type u) (T : outParam Typing) where
 open Internal Nerodia in
 /-- Internal function for {lit}`@[py_module_fn]` and {lit}`@[py_module_attr]` -/
 @[inline] public def mkCPyResult {α} {T} [MkCPyResult α T] (a : α) : CPyIO PyObject :=
-  CPyEIO.normalize <| MkCPyResult.mkCPyResult a
+  CPyEResultT.normalize <| MkCPyResult.mkCPyResult a
 
 /-! ## Interlink -/
 

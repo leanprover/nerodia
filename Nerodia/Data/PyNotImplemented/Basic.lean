@@ -29,6 +29,8 @@ open Internal in
 public protected def PyEnvironment.notImplemented (env : @& PyEnvironment) : PyNotImplemented :=
   env.notImplementedCore
 
+open Internal Nerodia in
+set_option linter.deprecated false in
 /-- Returns the {lit}`NotImplemented` constant of the Python environment. -/
 @[extern "nerodia_get_py_not_implemented"]
 public def getPyNotImplemented : CPyBaseIO PyNotImplemented :=

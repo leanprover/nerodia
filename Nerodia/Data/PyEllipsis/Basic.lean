@@ -29,6 +29,8 @@ open Internal in
 public protected def PyEnvironment.ellipsis (env : @& PyEnvironment) : PyEllipsis :=
   env.ellipsisCore
 
+open Internal Nerodia in
+set_option linter.deprecated false in
 /-- Returns the {lit}`Ellipsis` constant of the Python environment. -/
 @[extern "nerodia_get_py_ellipsis"]
 public def getPyEllipsis : CPyBaseIO PyEllipsis :=

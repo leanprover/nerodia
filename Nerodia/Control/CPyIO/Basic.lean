@@ -196,20 +196,6 @@ sharing the single strong reference between them.
   have : IsPyObject α := self.isPyObject_of_not_isNull h
   .ofCPtrUnsafe (.ofNullableCPtr self.toNullableCPtrUnsafe h)
 
-/-! ## CPyResult -/
-
-/--
-The result of a Python C API function returning a Python object.
-
-Implementation-wise, this is either {lean}`null` or a raw strong reference
-to a Python object. {lean}`null` indicates an exception has been raised.
-
-**Not memory safe.** The result's lifetime must be manually managed.
-It is not managed by Lean. Nerodia handles this within its API, and users are
-not expected to manage {name}`CPyResult` objects manually.
--/
-public abbrev CPyResult (α : Type) := CPyEResult PyBaseException α
-
 end Internal
 
 /-! ## C Monad Types -/
@@ -298,6 +284,101 @@ public opaque CPyBaseResult.releaseUnsafe (self : CPyBaseResult α) : CPyCoreIO 
 
 end Internal
 
+/-! ### CPyEResultT -/
+
+/--
+A transformer which converts a monad into a return context for external
+CPython functions. Either returns a Python object of type {lean}`α` or
+raises a Python exception of type {lean}`ε`.
+
+Not a monad itself, but lifts into monads equipped with a Python context.
+-/
+@[irreducible, expose] -- for codegen
+public def CPyEResultT (ε : Type) (m : Type → Type u) (α : Type) :=
+  m (Internal.CPyEResult ε α)
+
+namespace Internal.Nerodia.CPyEResultT
+
+open Internal
+
+unseal CPyEResultT in
+/--
+Constructs a {lean}`CPyEResultT` function from its definition.
+
+**Memory Safety:** Users must ensure the wrapped result is still alive.
+-/
+@[inline, irreducible]
+public def ofMUnsafe (x : m (CPyEResult ε α)) : CPyEResultT ε m α :=
+  x
+
+unseal CPyEResultT in
+/--
+Runs the {lean}`CPyEResultT` function, returning the raw, unmanaged pointer.
+
+**Safety**
+* Users must ensure the raised exception is handled on failure.
+* **Memory:** Users must ensure that a returned object reference is consumed,
+and that it does not outlive the environment.
+-/
+@[inline, irreducible]
+public def toMUnsafe (x : CPyEResultT ε m α) : m (CPyEResult ε α) :=
+  x
+
+public instance
+  [Pure m] [IsPyBaseException ε] [IsPyObject α] [Nonempty α]
+: Nonempty (CPyEResultT ε m α) := ⟨ofMUnsafe <| pure <| Classical.ofNonempty⟩
+
+/--
+Constructs a {lean}`CPyEResultT` that fails.
+
+**Safety:** Users should ensure that an exception of type {lean}`ε` is set.
+-/
+@[inline] public def failureUnsafe
+  [Pure m] [IsPyBaseException ε] [Nonempty ε]
+: CPyEResultT ε m α := ofMUnsafe <| pure .failureUnsafe
+
+public instance
+  [Pure m] [IsPyBaseException ε] [Nonempty ε]
+: Nonempty (CPyEResultT ε m α) := ⟨failureUnsafe⟩
+
+/-- Constructs a {lean}`CPyEResultT` using the result of {lean}`x`. -/
+@[inline] public def ofBind
+  [Bind m] (x : m α) (f : α → CPyEResultT ε m β) : CPyEResultT ε m β
+:= ofMUnsafe <| x >>= fun a => (f a).toMUnsafe
+
+/--
+Casts a {lean}`CPyEResultT` returning a
+typed Python object to one returning its supertype.
+-/
+@[inline] public def promote
+  [Functor m] [Promotable U T] (x : CPyEResultT ε m (Py T))
+: CPyEResultT ε m (Py U) :=
+  ofMUnsafe <| (·.promote) <$> x.toMUnsafe
+
+/--
+Casts a {lean}`CPyEResultT` raising a typed Python object
+to one raising its supertype.
+-/
+@[inline] public def promoteError
+  [Functor m] [Promotable baseException U] [Promotable U T] (x : CPyEResultT (Py T) m α)
+: CPyEResultT (Py U) m α :=
+  ofMUnsafe <| (·.promoteError) <$> x.toMUnsafe
+
+/--
+Casts a {lean}`CPyEResultT` returning an
+arbitrary type to one returning {lean}`PyObject`.
+-/
+@[inline] public def normalize [Functor m] (x : CPyEResultT ε m α) : CPyEResultT ε m PyObject :=
+  ofMUnsafe <| (·.normalize) <$> x.toMUnsafe
+
+/-- Lifts a {lean}`CPyEResultT` across monads. -/
+@[inline] public def lift [MonadLift m n] (x : CPyEResultT ε m α) : CPyEResultT ε n α :=
+  ofMUnsafe x.toMUnsafe
+
+public instance [MonadLift m n] : MonadLift (CPyEResultT ε m) (CPyEResultT ε n) := ⟨lift⟩
+
+end Internal.Nerodia.CPyEResultT
+
 /-! ### CPyEIO -/
 
 open Internal in
@@ -307,81 +388,31 @@ object of type {lean}`α` or raise a Python exception of type {lean}`ε`.
 
 Not a monad itself, but lifts into monads equipped with a Python context.
 -/
-@[irreducible, expose] -- for codegen
-public def CPyEIO (ε) (α) :=
-  CPyCoreIO (CPyEResult ε α)
+@[expose] -- for codegen & dot notation
+public def CPyEIO (ε) :=
+  CPyEResultT ε CPyCoreIO
 
 namespace Internal.Nerodia.CPyEIO
 
-unseal CPyEIO in
-/--
-Constructs a {lean}`CPyEIO` function from its definition.
-
-**Memory Safety:** Users must ensure the wrapped result is still alive.
--/
-@[inline, irreducible]
-public def ofCPyCoreIOUnsafe (x : CPyCoreIO (CPyEResult ε α)) : CPyEIO ε α :=
+/-- Constructs a {lean}`CPyEIO` function from its definition. -/
+public abbrev ofCPyEResultT (x : CPyEResultT ε CPyCoreIO α) : CPyEIO ε α :=
   x
 
-unseal CPyEIO in
-/--
-Runs the {lean}`CPyEIO` function, returning the raw, unmanaged pointer.
-
-**Safety**
-* Users must ensure the raised exception is handled on failure.
-* **Memory:** Users must ensure that a returned object reference is consumed,
-and that it does not outlive the environment.
--/
-@[inline, irreducible]
-public def toCPyCoreIOUnsafe (x : CPyEIO ε α) : CPyCoreIO (CPyEResult ε α) :=
+/-- Converts a {name}`CPyEIO` to the equivalent {name}`CPyEResultT`. -/
+public abbrev toCPyEResultT (x : CPyEIO ε α) : CPyEResultT ε CPyCoreIO α :=
   x
-
-public instance [IsPyBaseException ε] [IsPyObject α] [Nonempty α]
-  : Nonempty (CPyEIO ε α) := ⟨ofCPyCoreIOUnsafe <| pure <| Classical.ofNonempty⟩
-
-/--
-Constructs a {lean}`CPyEIO` that fails.
-
-**Safety:** Users should ensure that an exception of type {lean}`ε` is set.
--/
-@[inline] public def failureUnsafe [IsPyBaseException ε] [Nonempty ε]
-  : CPyEIO ε α := ofCPyCoreIOUnsafe <| pure .failureUnsafe
-
-public instance [IsPyBaseException ε] [Nonempty ε]
-  : Nonempty (CPyEIO ε α) := ⟨failureUnsafe⟩
-
-open Internal in
-/-- Constructs a {lean}`CPyEIO` using the result of {lean}`x`. -/
-@[inline] public def ofBind (x : BaseIO α) (f : α → CPyEIO ε β) : CPyEIO ε β :=
-  ofCPyCoreIOUnsafe do f (← x) |>.toCPyCoreIOUnsafe
-
-open Internal in
-/--
-Casts a {lean}`CPyEIO` returning a typed Python object
-to one returning its supertype.
--/
-@[inline] public def promote
-  [Promotable U T] (x : CPyEIO ε (Py T))
-: CPyEIO ε (Py U) := ofCPyCoreIOUnsafe <| (·.promote) <$> x.toCPyCoreIOUnsafe
-
-open Internal in
-/--
-Casts a {lean}`CPyEIO` raising a typed Python object
-to one raising its supertype.
--/
-@[inline] public def promoteError
-  [Promotable baseException U] [Promotable U T] (x : CPyEIO (Py T) α)
-: CPyEIO (Py U) α := ofCPyCoreIOUnsafe <| (·.promoteError) <$> x.toCPyCoreIOUnsafe
-
-open Internal in
-/--
-Casts a {lean}`CPyEIO` returning an
-arbitrary type to one returning {lean}`PyObject`.
--/
-@[inline] public def normalize (x : CPyEIO ε α) : CPyEIO ε PyObject :=
-  ofCPyCoreIOUnsafe <| x.toCPyCoreIOUnsafe <&> (·.normalize)
 
 end Internal.Nerodia.CPyEIO
+
+open Internal in
+public instance
+  [IsPyBaseException ε] [IsPyObject α] [Nonempty α]
+: Nonempty (CPyEIO ε α) := ⟨.ofCPyEResultT Classical.ofNonempty⟩
+
+open Internal in
+public instance
+  [IsPyBaseException ε] [Nonempty ε]
+: Nonempty (CPyEIO ε α) := ⟨.failureUnsafe⟩
 
 /-! ### CPyIO -/
 
@@ -401,7 +432,7 @@ public instance : Nonempty (CPyIO α) := inferInstance
 /-- Constructs a {lean}`CPyIO` using the result of {lean}`x`. -/
 @[inline, deprecated "Deprecated without replacement." (since := "2026-12-22")]
 public nonrec def ofBind (x : BaseIO α) (f : α → CPyIO β) : CPyIO β :=
-  ofBind x f
+  .ofBind x f
 
 /--
 Casts a {lean}`CPyIO` returning a
@@ -439,7 +470,7 @@ public instance [IsPyObject α] [Nonempty α] : Nonempty (CPyBaseIO α) := infer
 /-- Constructs a {lean}`CPyBaseIO` using the result of {lean}`x`. -/
 @[inline, deprecated "Deprecated without replacement." (since := "2026-12-22")]
 public nonrec def ofBind (x : BaseIO α) (f : α → CPyBaseIO β) : CPyBaseIO β :=
-  ofBind x f
+  .ofBind x f
 
 /--
 Casts a {lean}`CPyBaseIO` returning a
@@ -462,7 +493,7 @@ end CPyBaseIO
 open Internal in
 /-- Lifts a {lean}`CPyBaseIO` action into a successful {lean}`CPyIO`. -/
 @[inline] public def CPyBaseIO.toCPyIO (x : CPyBaseIO α) : CPyIO α :=
-  .ofCPyCoreIOUnsafe <| (·.promoteError) <$> x.toCPyCoreIOUnsafe
+  x.promoteError
 
 public instance : MonadLift CPyBaseIO CPyIO := ⟨CPyBaseIO.toCPyIO⟩
 
@@ -558,41 +589,35 @@ end CPyUnitIO
 public instance : Coe CPyUnitIO (PyIO Unit) := ⟨CPyUnitIO.toPyIO⟩
 
 open Internal Nerodia in
-set_option linter.deprecated false in
 /--
 Runs a {lean}`PyIO` action producing nothing in {lean}`CPyUnitIO`.
 
 This creates a new temporary Python context object for the call.
 -/
-@[inline] public def PyIO.toCPyUnitIO (x : PyIO Unit) : CPyUnitIO := .ofCPyCoreIOUnsafe do
+@[inline] public def Internal.Nerodia.PyIO.toCPyUnitIO
+  (x : PyIO Unit)
+: CPyUnitIO := .ofCPyCoreIOUnsafe do
   let ctx ← PyThreadCtx.get
-  match ( ← x.runUnsafe? ctx) with
+  match (← x.runUnsafe? ctx) with
   | some _ => CPyUnitIO.ok.toCPyCoreIOUnsafe
   | none => CPyUnitIO.failureUnsafe.toCPyCoreIOUnsafe
+
+open Internal Nerodia in
+/--
+Runs a {lean}`PyIO` action producing nothing in {lean}`CPyUnitIO`.
+
+This creates a new temporary Python context object for the call.
+-/
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-29")]
+public nonrec def PyIO.toCPyUnitIO (x : PyIO Unit) : CPyUnitIO :=
+  x.toCPyUnitIO
 
 /-! ### PyCResultIO -/
 
 namespace Internal
 
-@[irreducible, expose] -- for codegen
-public def PyCResultIO (α : Type) :=
-  PyBaseIO (CPyResult α)
-
-namespace PyCResultIO
-
-unseal PyCResultIO in
-@[inline, irreducible]
-public def ofPyBaseIOUnsafe (x : PyBaseIO (CPyResult α)) : PyCResultIO α :=
-  x
-
-unseal PyCResultIO in
-@[inline, irreducible]
-public def toPyBaseIOUnsafe (x : PyCResultIO α) : PyBaseIO (CPyResult α) :=
-  x
-
-open Internal in
-@[inline] public def runUnsafe (ctx : PyThreadCtx) (x : PyCResultIO α) : BaseIO (CPyResult α) :=
-  x.toPyBaseIOUnsafe.runUnsafe ctx
+public abbrev PyCResultIO :=
+  CPyEResultT PyBaseException PyBaseIO
 
 open Internal in
 /--
@@ -600,25 +625,8 @@ Runs a {lean}`PyCResultIO` action producing a Python object in {lean}`CPyIO`.
 
 This creates a new temporary Python context object for the call.
 -/
-@[inline] public def toCPyIO (x : PyCResultIO α) : CPyIO α := .ofCPyCoreIOUnsafe do
-  x.runUnsafe (← PyThreadCtx.get)
-
-/--
-Casts a {lean}`PyCResultIO` returning a
-typed Python object to one returning its supertype.
--/
-@[inline] public def promote [Promotable U T] (x : PyCResultIO (Py T)) : PyCResultIO (Py U) :=
-  .ofPyBaseIOUnsafe <| x.toPyBaseIOUnsafe <&> (·.promote)
-
-open Internal in
-/--
-Casts a {lean}`PyCResultIO` returning an
-arbitrary type to one returning {lean}`PyObject`.
--/
-@[inline] public def normalize (x : PyCResultIO α) : PyCResultIO PyObject :=
-  .ofPyBaseIOUnsafe <| x.toPyBaseIOUnsafe <&> (·.normalize)
-
-end PyCResultIO
+@[inline] public def PyCResultIO.toCPyIO (x : PyCResultIO α) : CPyIO α := .ofMUnsafe do
+  x.toMUnsafe.runUnsafe (← PyThreadCtx.get)
 
 namespace Nerodia
 
@@ -626,21 +634,22 @@ open Internal in
 /-- Lifts a {lean}`CPyIO` action into {lean}`PyCResultIO`. -/
 @[inline] public def CPyIO.toPyCResultIO
   (x : CPyIO α)
-: PyCResultIO α := .ofPyBaseIOUnsafe x.toCPyCoreIOUnsafe
+: PyCResultIO α := x.toCPyEResultT
 
+open Internal in
 /-- Sequences a {lean}`PyCResultIO` action after a {lean}`PyBaseIO` action. -/
 @[inline] public def PyBaseIO.bindPyCResultIO
   (x : PyBaseIO α) (f : α → PyCResultIO β)
-: PyCResultIO β := .ofPyBaseIOUnsafe do f (← x) |>.toPyBaseIOUnsafe
+: PyCResultIO β := .ofBind x f
 
 open Internal in
 /-- Sequences a {lean}`PyCResultIO` action after a {lean}`PyIO` action. -/
 @[inline] public def PyIO.bindPyCResultIO
   (x : PyIO α) (f : α → PyCResultIO β)
-: PyCResultIO β := .ofPyBaseIOUnsafe do
-  match ← x.toPyBaseIOUnsafe? with
-  | some a => f a |>.toPyBaseIOUnsafe
-  | none => return .failureUnsafe
+: PyCResultIO β :=
+  .ofBind x.toPyBaseIOUnsafe? fun
+  | some a => f a
+  | none => .failureUnsafe
 
 end Nerodia
 
@@ -673,13 +682,23 @@ abbrev Internal.PyThreadCtx.mkObjectUnsafe (ctx : @& PyThreadCtx) (o : CPyBaseRe
   Classical.choice o.nonempty
 
 open Internal in
+/--
+Sequences a supporting monadic action after a {lean}`CPyBaseIO` action,
+reusing its Python context.
+-/
+@[inline] public def Internal.Nerodia.CPyBaseIO.bindM
+  [Bind m] [MonadPy m] [MonadLiftT BaseIO m]
+  (x : CPyBaseIO α) (f : α → m α)
+: m α :=
+  bind getPyThreadCtxUnsafe fun ctx =>
+  bind (x.toMUnsafe.runUnsafe ctx) fun res =>
+  f (ctx.mkObjectUnsafe res)
+
+open Internal in
 /-- Runs the {lean}`CPyBaseIO` function in a supporting monad. -/
 @[inline] public def Internal.Nerodia.CPyBaseIO.toM
   [Monad m] [MonadPy m] [MonadLiftT BaseIO m] (x : CPyBaseIO α)
-: m α := do
-  let ctx ← getPyThreadCtxUnsafe
-  let r ← x.toCPyCoreIOUnsafe.runUnsafe ctx
-  return ctx.mkObjectUnsafe r
+: m α := x.bindM pure
 
 open Internal in
 /-- Lifts a {lean}`CPyBaseIO` action into {lean}`PyBaseIO`. -/
@@ -707,7 +726,7 @@ Runs {lean}`e` if {lean}`x` has set an exception.
 : m α := do
   let ctx ← getPyThreadCtxUnsafe
   -- Safety: `e` is expected to retain the context to handle errors
-  let res ← x.toCPyCoreIOUnsafe.runUnsafe ctx
+  let res ← x.toMUnsafe.runUnsafe ctx
   if h : res.IsFailure then
     e res h
   else
@@ -735,7 +754,7 @@ open Internal in
 @[extern "nerodia_py_object_new_ref"]
 def Py.newRef [IsPyBaseException ε] (self : @& Py T) : CPyEIO ε (PyEq self) :=
   let cptr := .ofAddrUnsafe self.toPyObject.addr
-  .ofCPyCoreIOUnsafe <| pure (.ofCPtrUnsafe cptr)
+  .ofMUnsafe <| pure (.ofCPtrUnsafe cptr)
 
 open Internal in
 /-- Constructs a successful {lean}`CPyEIO` that returns {lean}`o`. -/
@@ -757,15 +776,37 @@ public protected def CPyBaseIO.pure (o : Py T) : CPyBaseIO (Py T) :=
 
 open Internal in
 /--
+Sequences a {lean}`CPyEIO` action after a {lean}`PyBaseIO` action.
+
+This creates a new temporary Python context object for the call.
+-/
+@[inline] public def Internal.Nerodia.PyBaseIO.bindCPyEIO
+  (x : PyBaseIO α) (f : α → CPyEIO ε β)
+: CPyEIO ε β :=
+  CPyEResultT.ofBind PyThreadCtx.get fun ctx =>
+  CPyEResultT.ofBind (x.runUnsafe ctx) f
+
+open Internal Nerodia in
+/--
 Sequences a {lean}`CPyBaseIO` action after a {lean}`PyBaseIO` action.
 
 This creates a new temporary Python context object for the call.
 -/
-@[inline] public def PyBaseIO.bindCPyBaseIO
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-29")]
+public def PyBaseIO.bindCPyBaseIO
   (x : PyBaseIO α) (f : α → CPyBaseIO β)
-: CPyBaseIO β := .ofCPyCoreIOUnsafe do
-  let ctx ← PyThreadCtx.get
-  f (← x.runUnsafe ctx) |>.toCPyCoreIOUnsafe
+: CPyBaseIO β := x.bindCPyEIO f
+
+open Internal in
+/--
+Runs a {lean}`PyBaseIO` action producing a Python object in {lean}`CPyBaseIO`.
+
+This creates a new temporary Python context object for the call.
+-/
+@[inline] public def Internal.Nerodia.PyBaseIO.toCPyBaseIO
+  (x : PyBaseIO (Py T))
+: CPyBaseIO (Py T) :=
+  x.bindCPyEIO CPyEIO.pure
 
 open Internal Nerodia in
 /--
@@ -773,20 +814,20 @@ Runs a {lean}`PyBaseIO` action producing a Python object in {lean}`CPyBaseIO`.
 
 This creates a new temporary Python context object for the call.
 -/
-@[inline] public def PyBaseIO.toCPyBaseIO (x : PyBaseIO (Py T)) : CPyBaseIO (Py T) :=
-  x.bindCPyBaseIO CPyEIO.pure
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-29")]
+public nonrec def PyBaseIO.toCPyBaseIO (x : PyBaseIO (Py T)) : CPyBaseIO (Py T) :=
+  x.toCPyBaseIO
 
-open Internal in
+open Internal Nerodia in
 /--
 Sequences a {lean}`CPyIO` action after a {lean}`PyBaseIO` action.
 
 This creates a new temporary Python context object for the call.
 -/
-@[inline] public def PyBaseIO.bindCPyIO
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-29")]
+public def PyBaseIO.bindCPyIO
   (x : PyBaseIO α) (f : α → CPyIO β)
-: CPyIO β := .ofCPyCoreIOUnsafe do
-  let ctx ← PyThreadCtx.get
-  f (← x.runUnsafe ctx) |>.toCPyCoreIOUnsafe
+: CPyIO β := x.bindCPyEIO f
 
 open Internal Nerodia in
 /-- Constructs a successful {lean}`CPyIO` that returns {lean}`o`. -/
@@ -796,17 +837,30 @@ public protected def CPyIO.pure (o : Py T) : CPyIO (Py T) :=
 
 open Internal Nerodia in
 /--
+Sequences a {lean}`CPyEIO` action after a {lean}`PyIO` action.
+
+This creates a new temporary Python context object for the call.
+
+**Safety:** Users must ensure the raised exception is actually of type {lean}`ε`.
+-/
+@[inline] public def Internal.Nerodia.PyIO.bindCPyEIOUnsafe
+  [IsPyBaseException ε] [Nonempty ε] (x : PyIO α) (f : α → CPyEIO ε β)
+: CPyEIO ε β :=
+  CPyEResultT.ofBind PyThreadCtx.get fun ctx =>
+  CPyEResultT.ofBind (x.runUnsafe? ctx) fun
+  | some a => f a
+  | none => .failureUnsafe
+
+open Internal Nerodia in
+/--
 Sequences a {lean}`CPyIO` action after a {lean}`PyIO` action.
 
 This creates a new temporary Python context object for the call.
 -/
-@[inline] public def PyIO.bindCPyIO
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-29")]
+public def PyIO.bindCPyIO
   (x : PyIO α) (f : α → CPyIO β)
-: CPyIO β := .ofCPyCoreIOUnsafe do
-  let ctx ← PyThreadCtx.get
-  match (← x.runUnsafe? ctx) with
-  | some a => f a |>.toCPyCoreIOUnsafe
-  | none => CPyEIO.failureUnsafe.toCPyCoreIOUnsafe
+: CPyIO β := x.bindCPyEIOUnsafe f
 
 open Internal Nerodia in
 /--
@@ -814,15 +868,25 @@ Runs a {lean}`PyIO` action producing a Python object in {lean}`CPyIO`.
 
 This creates a new temporary Python context object for the call.
 -/
-@[inline] public def PyIO.toCPyIO (x : PyIO (Py T)) : CPyIO (Py T) :=
-  x.bindCPyIO CPyEIO.pure
+@[inline] public def Internal.Nerodia.PyIO.toCPyIO (x : PyIO (Py T)) : CPyIO (Py T) :=
+  x.bindCPyEIOUnsafe CPyEIO.pure
+
+open Internal Nerodia in
+/--
+Runs a {lean}`PyIO` action producing a Python object in {lean}`CPyIO`.
+
+This creates a new temporary Python context object for the call.
+-/
+@[inline, deprecated "Deprecated without replacement." (since := "2026-12-29")]
+public nonrec def PyIO.toCPyIO (x : PyIO (Py T)) : CPyIO (Py T) :=
+  x.toCPyIO
 
 namespace Internal.Nerodia
 
 open Internal in
 /-- Constructs a {lean}`PyCResultIO` that returns {lean}`o`. -/
 @[inline] public protected def PyCResultIO.pure (o : Py T) : PyCResultIO (Py T) :=
-  .ofPyBaseIOUnsafe do
+  .ofMUnsafe do
     /-
     Due to the unique requirements of `pure` and `newRef`,
     the context does not need to be held (e.g., via `Runtime.hold`).
@@ -837,7 +901,7 @@ open Internal in
     environment is always held throughout.
     -/
     let ctx ← getPyThreadCtxUnsafe
-    let r ← o.newRef.toCPyCoreIOUnsafe.runUnsafe ctx
+    let r ← o.newRef.toMUnsafe.runUnsafe ctx
     return r.promote.promoteError
 
 end Internal.Nerodia
@@ -932,8 +996,8 @@ open Internal in
 /-- Raises the error returned by {lean}`x`. -/
 @[inline] public def Internal.raiseNew
   (x : CPyIO PyBaseException)
-: CPyIO α := .ofCPyCoreIOUnsafe do
-  let e ← x.toCPyCoreIOUnsafe
+: CPyIO α := .ofMUnsafe do
+  let e ← x.toMUnsafe
   if h : ¬ e.IsFailure then
     setExceptionResultUnsafe (e.toCPyBaseResultUnsafe h)
   return .failureUnsafe
@@ -1084,10 +1148,10 @@ open Internal Nerodia in
 /-- Raises the exception {lean}`e`.  -/
 @[inline] public def raise'
   [Promotable baseException T] (e : Py T)
-: CPyEIO (PyEq e) α := .ofCPyCoreIOUnsafe do
-  setRaisedExceptionUnsafe e
+: CPyEIO (PyEq e) α :=
+  CPyEResultT.ofBind (setRaisedExceptionUnsafe e) fun _ =>
   have : PromotableB baseException T := ⟨Promotable.infer⟩
-  CPyEIO.failureUnsafe.toCPyCoreIOUnsafe
+  .failureUnsafe
 
 open Internal Nerodia in
 /-- Raises the exception {lean}`e`.  -/

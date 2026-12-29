@@ -67,7 +67,7 @@ public theorem toM_spec
 := by
   constructor
   intro r s h
-  simp only [CPyBaseIO.toM]
+  simp only [CPyBaseIO.toM, CPyBaseIO.bindM]
   rw [MonadicWP.wp_bind_eq]
   apply LawfulMonadPy.wp_getPyThreadCtxUnsafe (m := m)
   intro ctx
@@ -86,33 +86,39 @@ public theorem monadLift_eq (x : CPyBaseIO α) :
 
 end Nerodia.CPyBaseIO
 
+/-! ## CPyEResultT -/
+
+namespace Nerodia.CPyEResultT
+
+public theorem toMUnsafe_ofMUnsafe
+  {m : Type → Type u} (x : m (CPyEResult ε α)) : (ofMUnsafe x).toMUnsafe = x
+:= by with_unfolding_all rfl
+
+public theorem toMUnsafe_failureUnsafe
+  [Pure m] {_ : IsPyBaseException ε} {_ : Nonempty ε} :
+  (failureUnsafe : CPyEResultT ε m α).toMUnsafe = pure .failureUnsafe
+:= toMUnsafe_ofMUnsafe _
+
+end Nerodia.CPyEResultT
+
 /-! ## CPyEIO -/
 
 namespace Nerodia.CPyEIO
-
-public theorem toCPyCoreIOUnsafe_ofCPyCoreIOUnsafe
-  (x : CPyCoreIO (CPyEResult ε α)) : (ofCPyCoreIOUnsafe x).toCPyCoreIOUnsafe = x
-:= by with_unfolding_all rfl
-
-public theorem toCPyCoreIOUnsafe_failureUnsafe
-  {_ : IsPyBaseException ε} {_ : Nonempty ε} :
-  (failureUnsafe : CPyEIO ε α).toCPyCoreIOUnsafe = pure .failureUnsafe
-:= by with_unfolding_all rfl
 
 /-- {lean}`CPyEIO.raise'` always produces a failed result. -/
 @[spec]
 public theorem raise'_spec
   [Promotable baseException T] (e : Py T)
 : ⦃ fun _ => True ⦄
-    (CPyEIO.raise' (α := α) e).toCPyCoreIOUnsafe
+    (CPyEIO.raise' (α := α) e).toMUnsafe
   ⦃ fun r _ => r.IsFailure ⦄
 := by
   constructor
   intro s _
-  rw [CPyEIO.raise', toCPyCoreIOUnsafe_ofCPyCoreIOUnsafe, MonadicWP.wp_bind_eq]
+  rw [CPyEIO.raise', CPyEResultT.ofBind, CPyEResultT.toMUnsafe_ofMUnsafe, MonadicWP.wp_bind_eq]
   apply CPyCoreIO.wp_of_forall
   intro _ _
-  rw [toCPyCoreIOUnsafe_failureUnsafe, MonadicWP.wp_pure_eq]
+  rw [CPyEResultT.toMUnsafe_failureUnsafe, MonadicWP.wp_pure_eq]
   exact NullableCPtr.isNull_null
 
 /--
@@ -126,7 +132,7 @@ public theorem tryCatchM_spec
   [MonadicWP.IsDistrib m] [LawfulMonadPy m ρ] [LawfulMonadIO m ρ]
   (x : CPyEIO ε α) (f : ε → m α)
   {post : α → ρ → ST.Internal.Void IO.RealWorld → Prop} {eposts : EPosts}
-: ⦃ fun r s => wp x.toCPyCoreIOUnsafe (fun res s' =>
+: ⦃ fun r s => wp x.toMUnsafe (fun res s' =>
       (res.IsFailure → ∀ (e : ε) s'', wp (f e) post eposts r s'') ∧
       (¬ res.IsFailure → ∀ a, post a r s')) ⊥ s ⦄
     x.tryCatchM f
@@ -141,7 +147,7 @@ public theorem tryCatchM_spec
   rw [MonadicWP.wp_bind_eq]
   apply LawfulMonadIO.wp_liftM (m := m)
   rw [CPyCoreIO.wp_runUnsafe]
-  refine WP.wp_mono (x := x.toCPyCoreIOUnsafe) ?_ (Lean.Order.bot_le _) s hpre
+  refine WP.wp_mono (x := x.toMUnsafe) ?_ (Lean.Order.bot_le _) s hpre
   intro res s' ⟨hfail, hok⟩
   by_cases hr : res.IsFailure
   · rw [dite_eq_left_of_eq_true (eq_true hr), MonadicWP.wp_bind_eq]
